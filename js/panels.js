@@ -62,11 +62,10 @@
     { id: 'cam', name: '+ كاميرا' },
     { id: 'scene', name: '+ مشهد' },
     { id: 'outfit', name: '+ ملابس' },
-    { id: 'music', name: '+ موسيقى' },
     { id: 'wait', name: '+ انتظار' },
   ];
   let openTool = null;
-  const pick = { who: null, bg: 'room', tr: 'iris', mood: 'happy' };
+  const pick = { who: null, bg: 'room', tr: 'iris' };
 
   function buildTools() {
     const box = $('scriptTools');
@@ -112,14 +111,10 @@
       case 'scene':
         html = '<p>الخلفية:</p>' + chips(Object.keys(A.BACKGROUND_NAMES).map((k) => [k, A.BACKGROUND_NAMES[k]]), 'bg', pick.bg) +
           '<p>الانتقال:</p>' + chips(Object.keys(A.TRANSITION_NAMES).map((k) => [k, A.TRANSITION_NAMES[k]]), 'tr', pick.tr) +
-          '<p>الموسيقى:</p>' + chips(Object.keys(A.MUSIC_NAMES).map((k) => [k, A.MUSIC_NAMES[k]]), 'mood', pick.mood) +
           '<div class="row"><button type="button" class="btn small" data-insert-scene="1">إدراج المشهد</button></div>';
         break;
       case 'outfit':
         html = whoChips + '<p>الطقم:</p>' + chips(Object.keys(O.PRESETS).map((k) => [k, O.PRESETS[k].name]), 'preset');
-        break;
-      case 'music':
-        html = chips(Object.keys(A.MUSIC_NAMES).map((k) => [k, A.MUSIC_NAMES[k]]), 'music');
         break;
       case 'wait':
         html = chips([['0.5', 'نصف ثانية'], ['1', 'ثانية'], ['2', 'ثانيتان'], ['3', '3 ثوانٍ']], 'wait');
@@ -148,11 +143,6 @@
       renderPicker();
       return;
     }
-    if (d.mood) {
-      pick.mood = d.mood;
-      renderPicker();
-      return;
-    }
     if (d.emo) insert(who.name + ' (' + A.EMOTION_NAMES[d.emo] + '): ', true);
     else if (d.sfx) {
       app.audio.preview(d.sfx);
@@ -161,22 +151,9 @@
       if (cursorInDialog()) insert('{حركة: ' + A.ACTION_NAMES[d.act] + '}', false);
       else insert('{حركة ' + who.name + ': ' + A.ACTION_NAMES[d.act] + '}', true);
     } else if (d.cam) insert('{كاميرا: ' + A.CAMERA_NAMES[d.cam] + '}', !cursorInDialog());
-    else if (d.insertScene) insert('\n[مشهد: ' + A.BACKGROUND_NAMES[pick.bg] + ' | انتقال: ' + A.TRANSITION_NAMES[pick.tr] + ' | موسيقى: ' + A.MUSIC_NAMES[pick.mood] + ']', true);
+    else if (d.insertScene) insert('\n[مشهد: ' + A.BACKGROUND_NAMES[pick.bg] + ' | انتقال: ' + A.TRANSITION_NAMES[pick.tr] + ']', true);
     else if (d.preset) insert('[ملابس ' + who.name + ': ' + O.PRESETS[d.preset].name + ']', true);
-    else if (d.music) {
-      previewMusic(d.music);
-      insert('{موسيقى: ' + A.MUSIC_NAMES[d.music] + '}', true);
-    } else if (d.wait) insert('{انتظار: ' + d.wait + '}', true);
-  }
-
-  function previewMusic(mood) {
-    const au = app.audio;
-    if (!au.ensure() || mood === 'none' || !KS.MOODS[mood]) return;
-    if (app.playing) return;
-    au.stop();
-    const stepDur = 60 / KS.MOODS[mood].bpm / 4;
-    const t0 = au.ctx.currentTime + 0.05;
-    for (let k = 0; k < 64 && k * stepDur < 4.2; k++) au.musicStep(mood, k, t0 + k * stepDur, stepDur, 0);
+    else if (d.wait) insert('{انتظار: ' + d.wait + '}', true);
   }
 
   // ===== محرر الشخصيات =====
@@ -357,11 +334,6 @@
     $('sfxPad').addEventListener('click', (e) => {
       const b = e.target.closest('[data-sfx]');
       if (b) app.audio.preview(b.dataset.sfx);
-    });
-    $('musicPad').innerHTML = Object.keys(A.MUSIC_NAMES).filter((k) => k !== 'none').map((k) => '<button type="button" class="chip" id="mus-' + k + '" data-mus="' + k + '">' + A.MUSIC_NAMES[k] + '</button>').join('');
-    $('musicPad').addEventListener('click', (e) => {
-      const b = e.target.closest('[data-mus]');
-      if (b) previewMusic(b.dataset.mus);
     });
     $('capStyle').innerHTML = Object.keys(KS.captions.STYLES).map((k) => '<button type="button" class="chip cap-' + k + '" id="cap-' + k + '" data-cap="' + k + '">' + KS.captions.STYLES[k].name + '</button>').join('');
   }

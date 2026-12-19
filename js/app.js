@@ -13,7 +13,7 @@
       format: 'landscape',
       voiceMode: 'babble',
       speed: 1,
-      vol: { music: 0.55, sfx: 0.9, voice: 0.85 },
+      vol: { sfx: 0.9, voice: 0.85 },
       autoSfx: true,
       autoCamera: true,
       captions: { on: true, style: 'viral', size: 1, pos: 'bottom', speakerColors: true },
@@ -25,10 +25,19 @@
     },
   };
 
+  // الموسيقى الخلفية ملغاة: نحذف أوامرها من السيناريوهات المحفوظة سابقاً
+  function stripMusic(text) {
+    return text
+      .replace(/[ \t]*\|[ \t]*موسيق[ىي][ \t]*:[^|\]\n]*?(?=[ \t]*[|\]])/g, '')
+      .replace(/^[ \t]*\[[ \t]*موسيق[ىي][ \t]*:[^\]\n]*\][ \t]*\n?/gm, '')
+      .replace(/[ \t]*\{[ \t]*موسيق[ىي][ \t]*:[^}\n]*\}/g, '')
+      .replace(/^[ \t]+(?=\{)/gm, '');
+  }
+
   function merge(base, saved) {
     if (!saved || typeof saved !== 'object') return deepCopy(base);
     const out = deepCopy(base);
-    if (typeof saved.script === 'string') out.script = saved.script;
+    if (typeof saved.script === 'string') out.script = stripMusic(saved.script);
     if (Array.isArray(saved.chars) && saved.chars.length) {
       out.chars = saved.chars.filter((c) => c && c.id && c.name).map((c) => {
         const d = deepCopy(KS.character.DEFAULT_CHARACTERS.find((x) => x.id === c.id) || KS.character.DEFAULT_CHARACTERS[0]);
@@ -42,6 +51,7 @@
       const s = saved.settings;
       Object.assign(out.settings, s);
       out.settings.vol = Object.assign({}, base.settings.vol, s.vol || {});
+      delete out.settings.vol.music;
       out.settings.captions = Object.assign({}, base.settings.captions, s.captions || {});
     }
     if (!KS.FORMATS[out.settings.format]) out.settings.format = 'landscape';
@@ -445,7 +455,7 @@
       scheduleRebuild(200);
     });
     // مستويات الصوت
-    [['volMusic', 'music'], ['volSfx', 'sfx'], ['volVoice', 'voice']].forEach(([id, k]) => {
+    [['volSfx', 'sfx'], ['volVoice', 'voice']].forEach(([id, k]) => {
       const el = $(id);
       el.value = s.vol[k];
       el.addEventListener('input', () => {
@@ -583,7 +593,7 @@
     $('btnBlank').addEventListener('click', () => {
       if (exporting) return;
       const n1 = app.state.chars[0].name, n2 = (app.state.chars[1] || app.state.chars[0]).name;
-      setScript('# قصتي الجديدة\n[مشهد: حديقة | انتقال: دائرة | موسيقى: مرحة]\n' + n1 + ' (سعيد): {حركة: يلوّح} مرحباً! هذه *قصتي* الجديدة!\n' + n2 + ' (متحمس): {حركة: يدخل} وأنا معك!\n');
+      setScript('# قصتي الجديدة\n[مشهد: حديقة | انتقال: دائرة]\n' + n1 + ' (سعيد): {حركة: يلوّح} مرحباً! هذه *قصتي* الجديدة!\n' + n2 + ' (متحمس): {حركة: يدخل} وأنا معك!\n');
       toast('اكتب قصتك الآن، والمعاينة تتحدث تلقائياً');
     });
     document.querySelector('.tabs').addEventListener('click', (e) => {
@@ -694,7 +704,7 @@
     if (exporting || !P) return;
     pause();
     const F = KS.FORMATS[S().format];
-    $('expSummary').textContent = 'سيُسجَّل الفيديو كاملاً (' + fmtTime(P.duration) + ') بمقاس ' + F.name + ' مع الصوت والموسيقى والترجمة.';
+    $('expSummary').textContent = 'سيُسجَّل الفيديو كاملاً (' + fmtTime(P.duration) + ') بمقاس ' + F.name + ' مع الأصوات والمؤثرات والترجمة.';
     const ok = KS.exporter.supported();
     const fmt = ok ? KS.exporter.pickMime() : null;
     $('expNote').textContent = ok

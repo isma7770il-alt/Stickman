@@ -88,6 +88,7 @@
     scratch: 'خدش', honk: 'زمور', slap: 'صفعة', clap: 'صفقة',
   };
 
+  // الموسيقى الخلفية ملغاة؛ نُبقي القاموس فقط حتى تُقرأ السيناريوهات القديمة بلا أخطاء
   const MUSIC = makeDict({
     happy: ['مرحه', 'سعيده', 'فرح'],
     suspense: ['تشويق', 'توتر', 'غموض'],
@@ -96,7 +97,6 @@
     epic: ['حماسيه', 'ملحميه', 'قويه', 'بطوليه'],
     none: ['بدون', 'ايقاف', 'توقف', 'صمت'],
   });
-  const MUSIC_NAMES = { happy: 'مرحة', suspense: 'تشويق', calm: 'هادئة', silly: 'مضحكة', epic: 'حماسية', none: 'بدون' };
 
   const ACTIONS = makeDict({
     wave: ['يلوح', 'تلوح', 'تلويح', 'يسلم'],
@@ -257,7 +257,7 @@
 
   KS.arabic = {
     normalize, stripTashkeel, matchKey, syllables, wordDuration, trailingPause, wordLetterCount,
-    EMOTIONS, EMOTION_NAMES, SFX, SFX_NAMES, MUSIC, MUSIC_NAMES, ACTIONS, ACTION_NAMES,
+    EMOTIONS, EMOTION_NAMES, SFX, SFX_NAMES, MUSIC, ACTIONS, ACTION_NAMES,
     CAMERA, CAMERA_NAMES, TRANSITIONS, TRANSITION_NAMES, BACKGROUNDS, BACKGROUND_NAMES,
   };
 })();

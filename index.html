@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>استوديو خطّوط</title>
-<meta name="claude:search" content="استوديو كرتون ستيك مان عربي يعمل في المتصفح وعلى الآيباد: تكتب سيناريو بالعربية فتتحرك الشخصيات وتتكلم بمزامنة الفم مع ترجمة متحركة كلمة بكلمة ومؤثرات وموسيقى. فيه نظام ملابس وإكسسوارات، كاميرا تلقائية، خلفيات مرسومة، تبديل بين يوتيوب 16:9 وشورتس 9:16، وتصدير فيديو. يشبه برامج صناعة الرسوم المتحركة البسيطة ومحررات الفيديو القصيرة.">
+<meta name="claude:search" content="استوديو كرتون ستيك مان عربي يعمل في المتصفح وعلى الآيباد: تكتب سيناريو بالعربية فتتحرك الشخصيات وتتكلم بمزامنة الفم مع ترجمة متحركة كلمة بكلمة ومؤثرات صوتية كرتونية. فيه نظام ملابس وإكسسوارات، كاميرا تلقائية، خلفيات مرسومة، تبديل بين يوتيوب 16:9 وشورتس 9:16، وتصدير فيديو. يشبه برامج صناعة الرسوم المتحركة البسيطة ومحررات الفيديو القصيرة.">
 <meta name="theme-color" content="#ffd23f">
 <link rel="stylesheet" href="css/studio.css">
 </head>
@@ -74,7 +74,7 @@
         <summary>كيف أكتب السيناريو؟</summary>
         <ul>
           <li><code>خطّوط (سعيد): أهلاً يا أصدقاء!</code> جملة يقولها خطّوط وهو سعيد.</li>
-          <li><code>[مشهد: مطبخ | انتقال: دائرة | موسيقى: مرحة]</code> مشهد جديد.</li>
+          <li><code>[مشهد: مطبخ | انتقال: دائرة]</code> مشهد جديد.</li>
           <li><code>{صوت: بوينغ}</code> مؤثر صوتي، و<code>{حركة: يقفز}</code> حركة، و<code>{كاميرا: زووم}</code> حركة كاميرا.</li>
           <li><code>[ملابس خطّوط: طاهي]</code> تغيير الملابس، و<code>{انتظار: 1}</code> توقف ثانية.</li>
           <li>ضع الكلمة المهمة بين نجمتين <code>*هكذا*</code> لتكبر في الترجمة وتقترب الكاميرا.</li>
@@ -95,7 +95,7 @@
       <div class="cards3" id="voiceMode">
         <label class="opt"><input type="radio" name="vm" value="babble" id="vmBabble"><b>صوت كرتوني</b><small>يُولَّد تلقائياً من النص ويتزامن مع الفم</small></label>
         <label class="opt"><input type="radio" name="vm" value="file" id="vmFile"><b>صوتي الحقيقي</b><small>ارفع تسجيلك ويتحرك الفم معه</small></label>
-        <label class="opt"><input type="radio" name="vm" value="none" id="vmNone"><b>بدون كلام</b><small>موسيقى ومؤثرات فقط</small></label>
+        <label class="opt"><input type="radio" name="vm" value="none" id="vmNone"><b>بدون كلام</b><small>مؤثرات صوتية فقط</small></label>
       </div>
       <div class="upload" id="uploadBox">
         <label class="btn small" for="audioFile">اختيار ملف صوتي</label>
@@ -104,15 +104,12 @@
       </div>
       <label class="field">سرعة الكلام <output id="speedOut">1×</output><input type="range" id="speed" min="0.6" max="1.6" step="0.05"></label>
       <h3>مستوى الصوت</h3>
-      <label class="field">الموسيقى<input type="range" id="volMusic" min="0" max="1" step="0.05"></label>
       <label class="field">المؤثرات<input type="range" id="volSfx" min="0" max="1" step="0.05"></label>
       <label class="field">الأصوات<input type="range" id="volVoice" min="0" max="1" step="0.05"></label>
       <label class="check"><input type="checkbox" id="autoSfx"> مؤثرات تلقائية مع الحركات (قفز، سقوط، دخول…)</label>
       <label class="check"><input type="checkbox" id="autoCam"> كاميرا تلقائية (زووم على الجمل القوية واهتزاز عند الارتطام)</label>
       <h3>جرّب المؤثرات</h3>
       <div class="chips" id="sfxPad"></div>
-      <h3>جرّب الموسيقى</h3>
-      <div class="chips" id="musicPad"></div>
     </div>
 
     <!-- الترجمة -->

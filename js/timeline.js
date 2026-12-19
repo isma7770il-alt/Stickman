@@ -85,7 +85,7 @@
     const P = {
       title: parsed.title || '',
       scenes: [], lines: [], actions: [], sfx: [], camera: [], punches: [], fx: [],
-      emotions: {}, outfits: {}, turns: {}, musicCues: [], chars: roster, duration: 0,
+      emotions: {}, outfits: {}, turns: {}, chars: roster, duration: 0,
     };
     charIds.forEach((id) => {
       P.emotions[id] = [];
@@ -94,7 +94,6 @@
     });
 
     let t = 0;
-    let lastMusic = null;
     let lineIndex = 0;
     const aligned = voice && voice.aligned ? voice.aligned : null;
 
@@ -144,10 +143,6 @@
       present.forEach((id) => (scene.startState[id] = Object.assign({}, scene.state[id])));
       P.scenes.push(scene);
 
-      if (sc.music) lastMusic = sc.music;
-      else if (si === 0) lastMusic = 'happy';
-      P.musicCues.push({ t: scene.start, mood: lastMusic || 'happy' });
-
       t += si === 0 ? 0.7 : 0.55;
 
       // تنفيذ أمر داخلي/مستقل في لحظة معينة، وإرجاع المدة التي يستهلكها
@@ -166,8 +161,7 @@
           case 'wait':
             return cue.value;
           case 'music':
-            P.musicCues.push({ t: time, mood: cue.value });
-            lastMusic = cue.value;
+            // الموسيقى الخلفية ملغاة: نتجاهل الأمر في السيناريوهات القديمة
             return 0;
           case 'emotion':
             P.emotions[who].push({ start: time, end: time + 30, emotion: cue.value, sticky: true });
@@ -353,7 +347,6 @@
     P.actions.sort((a, b) => a.start - b.start);
     for (const id in P.emotions) P.emotions[id].sort((a, b) => a.start - b.start);
     for (const id in P.outfits) P.outfits[id].sort((a, b) => a.t - b.t);
-    P.musicCues.sort((a, b) => a.t - b.t);
     return P;
   }
 
