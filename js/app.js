@@ -74,7 +74,6 @@
   let P = null; // المشروع المبني
   let parsed = null;
   let t = 0; // الزمن الحالي
-  let lastFrameT = null;
   let dirty = true;
   let fontsReady = false;
   let voiceFile = null; // { buffer, analysis, name }
@@ -149,7 +148,12 @@
     if (!$('titleText').value) $('titleText').placeholder = parsed.title ? 'من السيناريو: ' + parsed.title : 'يُؤخذ من أول سطر يبدأ بـ #';
     if (t > P.duration) t = P.duration;
     // إذا كان التشغيل جارياً نعيد جدولة الصوت من اللحظة الحالية
-    if (app.playing && !exporting) app.audio.play(P, t, P.chars);
+    if (app.playing && !exporting) {
+      startClock(t);
+      try {
+        app.audio.play(P, t, P.chars);
+      } catch (e) { /* بدون صوت */ }
+    }
     dirty = true;
     save();
   }
@@ -264,7 +268,6 @@
     const o = renderOpts();
     if (poster) o.captions = Object.assign({}, o.captions, { on: false });
     renderer.render(fr, o);
-    lastFrameT = t;
     if (poster) animator.lastT = null;
   }
 
@@ -279,28 +282,64 @@
     }
   }
 
+  // ===== الساعة الرئيسية =====
+  // ساعة الجهاز (performance.now) هي التي تحرّك الفيديو دائماً، حتى لو كان الصوت مكتوماً
+  // أو متوقفاً أو لم يبدأ بعد على iPad/Safari. ساعة الصوت تُستخدم فقط لإعادة مزامنة الصوت
+  // عندما نتأكد أنها تتقدّم فعلاً (Safari قد يُبقي currentTime ثابتاً عند الصفر).
+  const AUDIO_LEAD = 0.08; // نفس التأخير الذي يبدأ به محرك الصوت
+  let clock = null; // { wall0, t0 }
+  const wallNow = () => (window.performance && performance.now ? performance.now() : Date.now());
+  function startClock(fromT) {
+    clock = { wall0: wallNow() + AUDIO_LEAD * 1000, t0: fromT };
+    audioSync.lastWall = 0;
+    audioSync.lastCtx = null;
+    audioSync.lastFix = wallNow();
+  }
+  function clockT() {
+    if (!clock) return t;
+    return clock.t0 + Math.max(0, (wallNow() - clock.wall0) / 1000);
+  }
+
+  // إعادة مزامنة الصوت إذا تأخر أو بدأ متأخراً (مثلاً بعد فتح قفل الصوت في Safari)
+  const audioSync = { lastWall: 0, lastCtx: null, lastFix: 0 };
+  function syncAudio(vt) {
+    const au = app.audio;
+    const ctx = au.ctx;
+    if (!ctx || !au.playing || exporting) return;
+    const w = wallNow();
+    if (w - audioSync.lastWall < 500) return;
+    const ct = ctx.currentTime;
+    const prevW = audioSync.lastWall, prevC = audioSync.lastCtx;
+    audioSync.lastWall = w;
+    audioSync.lastCtx = ct;
+    if (ctx.state !== 'running' || prevC === null || !prevW) return;
+    // هل ساعة الصوت تتقدّم فعلاً؟
+    const healthy = ct - prevC >= ((w - prevW) / 1000) * 0.5;
+    if (!healthy) return;
+    const at = au.now();
+    if (at === null) return;
+    if (Math.abs(at - vt) > 0.15 && w - audioSync.lastFix > 1500) {
+      audioSync.lastFix = w;
+      try {
+        au.play(P, vt, P.chars);
+      } catch (e) { /* الصوت اختياري: الفيديو يستمر */ }
+    }
+  }
+
   // ===== حلقة الرسم =====
-  let wallLast = null;
-  let clockT = null;
   let previewsLast = 0;
-  function loop(now) {
+  let loopErrors = 0;
+  function loop() {
+    // نطلب الإطار التالي أولاً حتى لا تتوقف الحلقة أبداً مهما حدث
     requestAnimationFrame(loop);
-    const wdt = wallLast === null ? 0 : Math.min(0.1, (now - wallLast) / 1000);
-    wallLast = now;
+    const now = wallNow();
     if (app.playing && P) {
       const prev = t;
-      const at = app.audio.ctx && app.audio.ctx.state === 'running' ? app.audio.now() : null;
-      let nt = prev + wdt;
-      if (at !== null && at >= playFrom) {
-        // نتبع ساعة الصوت مع تنعيم بسيط
-        if (Math.abs(at - nt) > 0.08) nt = at;
-        else nt += (at - nt) * 0.2;
-      } else if (at !== null && at < playFrom) nt = playFrom;
-      nt = Math.max(prev, nt);
       const endT = exporting ? P.duration + 0.25 : P.duration;
+      const nt = Math.max(prev, clockT());
       if (nt >= endT) {
         t = Math.min(nt, P.duration);
-        draw(Math.max(0, t - prev));
+        safeDraw(Math.max(0, t - prev));
         if (exporting) finishExport();
         else {
           pause();
@@ -309,19 +348,32 @@
         }
       } else {
         t = nt;
-        draw(t - prev);
+        safeDraw(t - prev);
+        syncAudio(t);
       }
       if (exporting) updateExportProgress();
       updateTransport();
       dirty = false;
     } else if (dirty) {
-      draw(0);
+      safeDraw(0);
       updateTransport();
       dirty = false;
     }
     if (now - previewsLast > 33) {
       previewsLast = now;
-      KS.panels.drawPreviews(now / 1000);
+      try {
+        KS.panels.drawPreviews(now / 1000);
+      } catch (e) { /* المعاينة المصغرة لا توقف الاستوديو */ }
+    }
+  }
+  // خطأ في إطار واحد لا يوقف الفيديو ولا العداد
+  function safeDraw(dt) {
+    try {
+      draw(dt);
+    } catch (err) {
+      loopErrors++;
+      if (loopErrors <= 3 && window.console) console.error('frame error', err);
+      animator.lastT = null;
     }
   }
 
@@ -331,15 +383,22 @@
     if (!P) return;
     if (t >= P.duration - 0.05) t = 0;
     playFrom = t;
-    app.audio.applyVolumes();
-    app.audio.play(P, t, P.chars);
+    startClock(t);
     app.playing = true;
     document.body.classList.add('playing');
     $('bigPlay').hidden = true;
+    // الصوت بعد تشغيل الساعة: لو فشل الصوت أو كان مكتوماً يستمر الفيديو
+    try {
+      app.audio.applyVolumes();
+      app.audio.play(P, t, P.chars);
+    } catch (e) { /* بدون صوت */ }
   }
   function pause() {
-    app.audio.stop();
+    try {
+      app.audio.stop();
+    } catch (e) { /* تجاهل */ }
     app.playing = false;
+    clock = null;
     document.body.classList.remove('playing');
     dirty = true;
   }
@@ -352,7 +411,10 @@
     t = clamp(nt, 0, P ? P.duration : 0);
     if (app.playing) {
       playFrom = t;
-      app.audio.play(P, t, P.chars);
+      startClock(t);
+      try {
+        app.audio.play(P, t, P.chars);
+      } catch (e) { /* بدون صوت */ }
     }
     dirty = true;
     updateTransport();
@@ -615,6 +677,7 @@
   let barTimer = null;
   function enterClean() {
     if (exporting) return;
+    app.audio.ensure(); // داخل الضغطة: يوقظ الصوت قبل العدّ التنازلي
     pause();
     clean = { };
     document.body.classList.add('clean');
@@ -679,6 +742,7 @@
       showCleanBar(true);
     });
     $('cleanRestart').addEventListener('click', () => {
+      app.audio.ensure();
       pause();
       t = 0;
       dirty = true;

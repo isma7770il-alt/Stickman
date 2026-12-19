@@ -23,15 +23,21 @@
     // يجب استدعاؤها من داخل ضغطة زر (متطلبات iPad/Safari)
     ensure() {
       if (this.ctx) {
-        if (this.ctx.state === 'suspended') this.ctx.resume();
+        this.wake();
         return this.ctx;
       }
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return null;
       try {
+        // "playback" يجعل الصوت يعمل حتى لو كان زر الصامت مفعّلاً في الآيباد
         if (navigator.audioSession) navigator.audioSession.type = 'playback';
       } catch (e) { /* غير مدعوم */ }
-      const ctx = new AC();
+      let ctx;
+      try {
+        ctx = new AC();
+      } catch (e) {
+        return null;
+      }
       this.ctx = ctx;
       this.comp = ctx.createDynamicsCompressor();
       this.comp.threshold.value = -14;
@@ -57,8 +63,40 @@
         seed = (seed * 1103515245 + 12345) & 0x7fffffff;
         d[i] = (seed / 0x7fffffff) * 2 - 1;
       }
-      if (ctx.state === 'suspended') ctx.resume();
+      // إذا قاطع النظام الصوت (مكالمة، تطبيق آخر) نحاول استئنافه عند العودة
+      try {
+        ctx.onstatechange = () => {
+          if (this.playing && ctx.state !== 'running' && ctx.state !== 'closed') this.resumeQuietly();
+        };
+      } catch (e) { /* غير مدعوم */ }
+      this.wake();
       return ctx;
+    }
+
+    resumeQuietly() {
+      const ctx = this.ctx;
+      if (!ctx || ctx.state === 'running' || ctx.state === 'closed') return;
+      try {
+        const p = ctx.resume();
+        if (p && p.catch) p.catch(() => {});
+      } catch (e) { /* تجاهل */ }
+    }
+
+    // يوقظ الصوت في Safari: استئناف + عيّنة صامتة قصيرة من داخل ضغطة المستخدم.
+    // بدون ذلك قد يبقى currentTime ثابتاً عند الصفر على iPad.
+    wake() {
+      const ctx = this.ctx;
+      if (!ctx) return;
+      this.resumeQuietly();
+      if (this.unlocked && ctx.state === 'running') return;
+      try {
+        if (!this.silentBuf) this.silentBuf = ctx.createBuffer(1, 1, ctx.sampleRate || 44100);
+        const src = ctx.createBufferSource();
+        src.buffer = this.silentBuf;
+        src.connect(ctx.destination);
+        src.start(0);
+        this.unlocked = true;
+      } catch (e) { /* تجاهل */ }
     }
 
     recordStream() {
@@ -323,11 +361,13 @@
       this.schedUntil = fromT;
       this.playing = true;
       if (this.voiceMode === 'file' && this.voiceBuffer && fromT < this.voiceBuffer.duration) {
-        const src = ctx.createBufferSource();
-        src.buffer = this.voiceBuffer;
-        src.connect(this.voiceBus);
-        src.start(this.startCtx, Math.max(0, fromT));
-        this.track(src);
+        try {
+          const src = ctx.createBufferSource();
+          src.buffer = this.voiceBuffer;
+          src.connect(this.voiceBus);
+          src.start(this.startCtx, Math.max(0, fromT));
+          this.track(src);
+        } catch (e) { /* بدون صوت */ }
       }
       this.pump();
       this.timer = setInterval(() => this.pump(), 40);
@@ -345,8 +385,17 @@
       const a = this.schedUntil, b = tNow + 0.3;
       if (b <= a) return;
       const at = (t) => this.startCtx + (t - this.startT);
+      // نعلّم المقطع كمُجدوَل أولاً: لو فشل صوت واحد لا يتكرر الخطأ ولا يتوقف الباقي
+      this.schedUntil = b;
+      const safe = (fn) => {
+        try {
+          fn();
+        } catch (e) {
+          this.failures = (this.failures || 0) + 1;
+        }
+      };
       // المؤثرات
-      for (const e of P.sfx) if (e.t >= a && e.t < b) this.sfx(e.id, at(e.t), e.gain);
+      for (const e of P.sfx) if (e.t >= a && e.t < b) safe(() => this.sfx(e.id, at(e.t), e.gain));
       // الصوت الكرتوني
       for (const l of P.lines) {
         if (l.end < a || l.start >= b) continue;
@@ -354,10 +403,9 @@
         const def = this.chars[l.who];
         const f0 = def ? def.pitch || 200 : 200;
         for (const s of l.syl) {
-          if (s.t >= a && s.t < b) this.syllable(at(s.t), s.dur, s.v, f0 * (1 + (hash(s.t * 13) - 0.5) * 0.12) * (s.emph ? 1.12 : 1), s.q, s.ex, s.emph ? 0.6 : 0.48);
+          if (s.t >= a && s.t < b) safe(() => this.syllable(at(s.t), s.dur, s.v, f0 * (1 + (hash(s.t * 13) - 0.5) * 0.12) * (s.emph ? 1.12 : 1), s.q, s.ex, s.emph ? 0.6 : 0.48));
         }
       }
-      this.schedUntil = b;
     }
 
     stop() {
@@ -376,10 +424,17 @@
     // معاينة فورية (أزرار المؤثرات وتجربة الصوت)
     preview(id) {
       if (!this.ensure()) return;
-      this.sfx(id, this.ctx.currentTime + 0.02, 1);
+      try {
+        this.sfx(id, this.ctx.currentTime + 0.02, 1);
+      } catch (e) { /* بدون صوت */ }
     }
     previewVoice(def, text) {
       if (!this.ensure()) return;
+      try {
+        this.previewVoiceRaw(def, text);
+      } catch (e) { /* بدون صوت */ }
+    }
+    previewVoiceRaw(def, text) {
       const words = (text || 'أهلاً يا أصدقاء! أنا ' + def.name).split(/\s+/);
       let t = this.ctx.currentTime + 0.05;
       for (const w of words) {
