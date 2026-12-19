@@ -9,7 +9,7 @@
     hat: {
       none: 'بدون', cap: 'كاب', capBack: 'كاب مقلوب', beanie: 'طاقية صوف', tophat: 'قبعة رسمية',
       crown: 'تاج', chef: 'قبعة طاهي', party: 'قبعة حفلة', cowboy: 'قبعة كاوبوي',
-      ghutra: 'غترة وعقال', headphones: 'سماعات', wizard: 'قبعة ساحر',
+      ghutra: 'غترة وعقال', headphones: 'سماعات', wizard: 'قبعة ساحر', nightcap: 'طاقية نوم',
     },
     top: {
       none: 'بدون', tshirt: 'تيشيرت', hoodie: 'هودي', suit: 'بدلة رسمية', thobe: 'ثوب',
@@ -19,9 +19,9 @@
     shoes: { sneakers: 'رياضي', boots: 'بوت', slippers: 'شبشب', formal: 'رسمي', none: 'حافي' },
     prop: {
       none: 'بدون', mic: 'مايكروفون', phone: 'جوال', pan: 'مقلاة', spatula: 'ملعقة طبخ', cup: 'كوب قهوة',
-      sign: 'لافتة', balloon: 'بالون', book: 'كتاب', wand: 'عصا سحرية', egg: 'بيضة',
+      sign: 'لافتة', balloon: 'بالون', book: 'كتاب', wand: 'عصا سحرية', egg: 'بيضة', pillow: 'مخدة', bottle: 'قارورة ماء',
     },
-    face: { none: 'بدون', mustache: 'شنب', curly: 'شنب ملفوف', beard: 'لحية', bandage: 'لاصقة جرح' },
+    face: { none: 'بدون', mustache: 'شنب', curly: 'شنب ملفوف', beard: 'لحية', bandage: 'لاصقة جرح', eyebags: 'هالات سوداء' },
     extra: { none: 'بدون', cape: 'عباءة بطل', scarf: 'وشاح', backpack: 'حقيبة ظهر', bowtie: 'فيونكة', medal: 'ميدالية' },
   };
   const CATEGORY_NAMES = {
@@ -39,6 +39,7 @@
     party: { name: 'حفلة', o: { hat: 'party', hatColor: '#ff4fa3', top: 'tshirt', topColor: '#ffd23f', glasses: 'none', shoes: 'sneakers', prop: 'balloon', face: 'none', extra: 'bowtie', extraColor: '#e8412c' } },
     wizard: { name: 'ساحر', o: { hat: 'wizard', hatColor: '#5b3fc4', top: 'none', glasses: 'none', shoes: 'sneakers', prop: 'wand', face: 'beard', extra: 'cape', extraColor: '#5b3fc4' } },
     summer: { name: 'صيفي', o: { hat: 'cap', hatColor: '#ffd23f', top: 'tshirt', topColor: '#20b2aa', glasses: 'sun', shoes: 'slippers', shoeColor: '#ff7b1c', prop: 'cup', face: 'none', extra: 'none' } },
+    pajama: { name: 'بيجامة', o: { hat: 'nightcap', hatColor: '#5b7fe0', top: 'tshirt', topColor: '#9cc4ff', glasses: 'none', shoes: 'slippers', shoeColor: '#5b7fe0', prop: 'pillow', face: 'none', extra: 'none' } },
     student: { name: 'طالب', o: { hat: 'none', top: 'tshirt', topColor: '#2b59c3', glasses: 'thick', shoes: 'sneakers', prop: 'book', face: 'none', extra: 'backpack', extraColor: '#e8412c' } },
   };
 
@@ -517,6 +518,33 @@
       inkFill(ctx, shade(col, -0.2), 4.5);
       ellipse(ctx, 0, -R * 1.25 - 14 + bob * 18, 16, 15);
       inkFill(ctx, '#ffffff', 4.5);
+    } else if (hat === 'nightcap') {
+      // طاقية نوم طويلة يتدلّى طرفها للخلف وتتمايل مع الحركة
+      const sw = bob * 22;
+      const tipX = -R * 1.42 + sw, tipY = -R * 0.42 + Math.abs(sw) * 0.3;
+      ctx.beginPath();
+      ctx.moveTo(-R * 0.62, -R * 1.02);
+      ctx.bezierCurveTo(-R * 0.4, -R * 1.85, R * 0.55, -R * 1.75, R * 0.4, -R * 1.08);
+      ctx.bezierCurveTo(R * 0.1, -R * 1.5, -R * 0.75, -R * 1.45, tipX + 10, tipY - 8);
+      ctx.lineTo(tipX - 4, tipY + 6);
+      ctx.bezierCurveTo(-R * 1.1, -R * 1.2, -R * 0.85, -R * 1.0, -R * 0.62, -R * 1.02);
+      ctx.closePath();
+      inkFill(ctx, shade(col, -0.08), 5);
+      ctx.beginPath();
+      ctx.moveTo(-R * 1.03, -R * 0.3);
+      ctx.bezierCurveTo(-R * 1.1, -R * 1.38, R * 1.1, -R * 1.38, R * 1.03, -R * 0.3);
+      ctx.closePath();
+      inkFill(ctx, col, 5);
+      // نقاط النجوم على الطاقية
+      ctx.fillStyle = 'rgba(255,255,255,.75)';
+      star(ctx, -R * 0.35, -R * 0.85, 9, 4, 5, 0.2);
+      ctx.fill();
+      star(ctx, R * 0.4, -R * 0.75, 7, 3, 5, 0.5);
+      ctx.fill();
+      roundRect(ctx, -R * 1.08, -R * 0.5, R * 2.16, R * 0.28, 12);
+      inkFill(ctx, '#ffffff', 4.5);
+      ellipse(ctx, tipX, tipY, 15, 15);
+      inkFill(ctx, '#ffd23f', 4.5);
     } else if (hat === 'tophat') {
       ellipse(ctx, 0, -R * 0.78, R * 1.2, R * 0.22);
       inkFill(ctx, '#1d1a2e', 4);
@@ -806,6 +834,28 @@
       ctx.quadraticCurveTo(-R * 0.3, R * 0.7, -R * 0.55, R * 0.2);
       ctx.closePath();
       inkFill(ctx, col, 4);
+    } else if (fa === 'eyebags') {
+      // هالات التعب تحت العينين
+      const ey = -R * 0.04, eh = R * 0.27;
+      const lift = face && face.eyeOpen > 1.1 ? eh * 0.3 : 0;
+      const bags = [[fx - R * 0.29, R * 0.2], [fx + R * 0.3, R * 0.22]];
+      for (const b of bags) {
+        const y = ey + eh * 0.95 + lift;
+        ctx.beginPath();
+        ctx.moveTo(b[0] - b[1], y - 4);
+        ctx.quadraticCurveTo(b[0], y + 22, b[0] + b[1], y - 4);
+        ctx.quadraticCurveTo(b[0], y + 9, b[0] - b[1], y - 4);
+        ctx.closePath();
+        ctx.fillStyle = 'rgba(94,70,140,.55)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(70,50,110,.7)';
+        ctx.lineWidth = 3;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(b[0] - b[1] * 0.8, y + 2);
+        ctx.quadraticCurveTo(b[0], y + 20, b[0] + b[1] * 0.8, y + 2);
+        ctx.stroke();
+      }
     } else if (fa === 'bandage') {
       ctx.save();
       ctx.translate(R * 0.55, -R * 0.55);
@@ -973,10 +1023,13 @@
         ctx.stroke();
       }
     } else if (prop === 'sign') {
-      roundRect(ctx, -5, -150, 10, 160, 4);
+      // اللوحة تبقى دائماً فوق الرأس حتى لا تغطي الوجه مهما كانت وضعية اليد
+      let top = -175;
+      if (I.rig && I.rig.head) top = Math.max(-420, Math.min(top, I.rig.head.y - R - 80 - h.y));
+      roundRect(ctx, -5, top + 25, 10, -top - 15, 4);
       inkFill(ctx, '#a0632f', 4);
       ctx.save();
-      ctx.translate(0, -175);
+      ctx.translate(0, top);
       ctx.rotate(Math.sin(time * 2) * 0.04);
       roundRect(ctx, -95, -45, 190, 90, 14);
       inkFill(ctx, '#ffd23f', 5);
@@ -1071,6 +1124,55 @@
         ctx.fill();
       }
       ctx.globalAlpha = 1;
+    } else if (prop === 'pillow') {
+      ctx.save();
+      ctx.translate(14, -30);
+      ctx.rotate(-0.12 + Math.sin(time * 1.6) * 0.03);
+      ctx.beginPath();
+      ctx.moveTo(-44, -20);
+      ctx.quadraticCurveTo(0, -30, 44, -20);
+      ctx.quadraticCurveTo(54, 0, 44, 22);
+      ctx.quadraticCurveTo(0, 32, -44, 22);
+      ctx.quadraticCurveTo(-54, 0, -44, -20);
+      ctx.closePath();
+      inkFill(ctx, '#f4f6ff', 4.5);
+      ctx.strokeStyle = 'rgba(91,127,224,.55)';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(-30, -8);
+      ctx.quadraticCurveTo(0, -2, 30, -8);
+      ctx.moveTo(-30, 10);
+      ctx.quadraticCurveTo(0, 16, 30, 10);
+      ctx.stroke();
+      ctx.restore();
+    } else if (prop === 'bottle') {
+      // قارورة ماء شفافة يتمايل الماء داخلها
+      ctx.save();
+      ctx.translate(12, -40);
+      roundRect(ctx, -16, -38, 32, 76, 12);
+      inkFill(ctx, 'rgba(210,240,255,.9)', 4);
+      ctx.save();
+      roundRect(ctx, -16, -38, 32, 76, 12);
+      ctx.clip();
+      const lvl = outfit.bottleLevel === undefined ? -6 : outfit.bottleLevel;
+      const wob = Math.sin(time * 3) * 3;
+      ctx.fillStyle = 'rgba(76,201,240,.85)';
+      ctx.beginPath();
+      ctx.moveTo(-20, lvl + wob);
+      ctx.lineTo(20, lvl - wob);
+      ctx.lineTo(20, 40);
+      ctx.lineTo(-20, 40);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+      roundRect(ctx, -10, -52, 20, 16, 4);
+      inkFill(ctx, '#2b59c3', 3.5);
+      roundRect(ctx, -16, -8, 32, 18, 3);
+      ctx.fillStyle = '#ffffff';
+      ctx.fill();
+      ctx.fillStyle = '#2b59c3';
+      ctx.fillRect(-10, -1, 20, 4);
+      ctx.restore();
     } else if (prop === 'egg') {
       ellipse(ctx, 8, -18, 17, 22);
       inkFill(ctx, '#fffdf0', 4);

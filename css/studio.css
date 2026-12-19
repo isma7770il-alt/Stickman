@@ -253,3 +253,7 @@ label.btn { cursor: pointer; }
 .errbox { position: absolute; inset: auto 10px 10px 10px; z-index: 5; background: #fff0d6; color: #7a3d00; border: 3px solid #1d1a2e; border-radius: 12px; padding: 8px 12px; font: 700 14px/1.5 var(--head); line-height: 1.5; direction: rtl; }
 .errbox code { direction: ltr; unicode-bidi: embed; font-size: 12px; word-break: break-all; }
 .ver { opacity: .7; }
+/* الحلقات الجاهزة */
+.episodes { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-bottom: 10px; padding: 8px 10px; border: 2px dashed var(--line); border-radius: 14px; }
+.episodes .ep-label { font: 800 14px var(--head); white-space: nowrap; }
+.episodes .chip { min-height: 40px; }

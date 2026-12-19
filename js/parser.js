@@ -96,13 +96,22 @@
   function parseOutfit(val) {
     const O = KS.outfits;
     const n = A.normalize(val);
+    let preset = null;
+    let rest = val;
     for (const pid in O.PRESETS) {
-      if (n === A.normalize(O.PRESETS[pid].name) || n.indexOf(A.normalize(O.PRESETS[pid].name)) === 0) {
-        return { preset: pid, changes: {} };
+      const pn = A.normalize(O.PRESETS[pid].name);
+      if (n === pn) return { preset: pid, changes: {} };
+      if (n.indexOf(pn) === 0) {
+        // طقم جاهز + قطع إضافية بعد فاصلة، مثل: «بيجامة، هالات سوداء»
+        const cut = val.search(/[،,+]/);
+        if (cut === -1) return { preset: pid, changes: {} };
+        preset = pid;
+        rest = val.slice(cut + 1);
+        break;
       }
     }
     const changes = {};
-    const parts = val.split(/[،,+و]\s+|[،,+]/).map((s) => s.trim()).filter(Boolean);
+    const parts = rest.split(/[،,+و]\s+|[،,+]/).map((s) => s.trim()).filter(Boolean);
     for (const part of parts) {
       const pn = A.normalize(part);
       let best = null;
@@ -125,6 +134,7 @@
         for (const cat in O.CATALOG) if (pn.indexOf(A.normalize(O.CATEGORY_NAMES[cat]).replace('ال', '')) !== -1) changes[cat] = cat === 'shoes' ? 'sneakers' : 'none';
       }
     }
+    if (preset) return { preset, changes };
     for (const pid in O.PRESETS) {
       if (n.indexOf(A.normalize(O.PRESETS[pid].name)) !== -1 && !Object.keys(changes).length) return { preset: pid, changes: {} };
     }
@@ -214,7 +224,7 @@
         if (/^(مشهد|المشهد|مكان)$/.test(fk)) {
           const scene = { type: 'scene', bg: A.matchKey(first.val, A.BACKGROUNDS) || 'room', line: lineNo };
           if (first.val && !A.matchKey(first.val, A.BACKGROUNDS)) {
-            warnings.push({ line: lineNo, msg: 'الخلفية "' + first.val + '" غير موجودة، استخدمت غرفة اليوتيوبر. المتاح: غرفة، مطبخ، حديقة، مدينة، صحراء، مدرسة، شاشة خضراء' });
+            warnings.push({ line: lineNo, msg: 'الخلفية "' + first.val + '" غير موجودة، استخدمت غرفة اليوتيوبر. المتاح: غرفة، مطبخ، حديقة، مدينة، صحراء، مدرسة، شاطئ، شاشة خضراء' });
           }
           for (const p of parts.slice(1)) {
             const kv = splitKV(p);

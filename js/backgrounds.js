@@ -846,11 +846,257 @@
     layer(ctx, v, cam, 1, (c) => floor(c, '#c9a27e', '#b48b66', 90));
   }
 
+  // ===== الشاطئ =====
+  function beach(ctx, v, cam, t) {
+    skyGradient(ctx, v, '#4fc3ff', '#d4f4ff');
+    // الشمس
+    layer(ctx, v, cam, 0.04, (c) => {
+      const g = c.createRadialGradient(650, -820, 60, 650, -820, 380);
+      g.addColorStop(0, 'rgba(255,245,200,.95)');
+      g.addColorStop(1, 'rgba(255,245,200,0)');
+      c.fillStyle = g;
+      c.fillRect(250, -1220, 800, 800);
+      c.save();
+      c.translate(650, -820);
+      c.rotate(t * 0.15);
+      c.strokeStyle = 'rgba(255,200,60,.8)';
+      c.lineWidth = 12;
+      c.lineCap = 'round';
+      c.beginPath();
+      for (let i = 0; i < 12; i++) {
+        const a = (i / 12) * Math.PI * 2;
+        c.moveTo(Math.cos(a) * 165, Math.sin(a) * 165);
+        c.lineTo(Math.cos(a) * 215, Math.sin(a) * 215);
+      }
+      c.stroke();
+      c.restore();
+      ellipse(c, 650, -820, 130, 130);
+      inked(c, '#ffd23f', 6);
+    });
+    // غيوم بطيئة
+    layer(ctx, v, cam, 0.1, (c) => {
+      for (let i = 0; i < 4; i++) {
+        const x = ((t * (14 + i * 4) + i * 900) % 3600) - 1800;
+        cloud(c, x, -900 + hash(i + 7) * 260, 0.7 + hash(i + 3) * 0.5);
+      }
+    });
+    // البحر البعيد
+    const H0 = -420;
+    layer(ctx, v, cam, 0.35, (c) => {
+      const g = c.createLinearGradient(0, H0, 0, 200);
+      g.addColorStop(0, '#1d7fc9');
+      g.addColorStop(1, '#3fb6ec');
+      c.fillStyle = g;
+      c.fillRect(-4500, H0, 9000, 2200);
+      c.strokeStyle = INK;
+      c.lineWidth = 6;
+      c.beginPath();
+      c.moveTo(-4500, H0);
+      c.lineTo(4500, H0);
+      c.stroke();
+      // جزيرة صغيرة
+      c.save();
+      c.translate(-950, H0);
+      c.beginPath();
+      c.moveTo(-170, 2);
+      c.quadraticCurveTo(0, -110, 170, 2);
+      c.closePath();
+      inked(c, '#f5cf7a', 5);
+      c.strokeStyle = INK;
+      c.lineWidth = 16;
+      c.lineCap = 'round';
+      c.beginPath();
+      c.moveTo(10, -60);
+      c.quadraticCurveTo(30, -150, 0, -230);
+      c.stroke();
+      c.strokeStyle = '#a0632f';
+      c.lineWidth = 9;
+      c.stroke();
+      for (let i = 0; i < 5; i++) {
+        c.save();
+        c.translate(0, -230);
+        c.rotate(-Math.PI / 2 + (i - 2) * 0.62 + Math.sin(t * 1.4 + i) * 0.05);
+        c.beginPath();
+        c.moveTo(0, 0);
+        c.quadraticCurveTo(55, -30, 115, 10);
+        c.quadraticCurveTo(55, -5, 0, 0);
+        inked(c, '#3aa655', 3.5);
+        c.restore();
+      }
+      c.restore();
+      // قارب شراعي يتمايل
+      c.save();
+      c.translate(((t * 18) % 4200) - 2100, H0 + 70);
+      c.rotate(Math.sin(t * 1.3) * 0.05);
+      c.beginPath();
+      c.moveTo(-90, -20);
+      c.lineTo(90, -20);
+      c.lineTo(60, 20);
+      c.lineTo(-60, 20);
+      c.closePath();
+      inked(c, '#e8412c', 5);
+      c.beginPath();
+      c.moveTo(0, -24);
+      c.lineTo(0, -190);
+      c.lineTo(80, -40);
+      c.closePath();
+      inked(c, '#ffffff', 5);
+      c.restore();
+      // لمعان وأمواج صغيرة تتحرك
+      c.strokeStyle = 'rgba(255,255,255,.55)';
+      c.lineWidth = 6;
+      c.lineCap = 'round';
+      c.beginPath();
+      for (let i = 0; i < 26; i++) {
+        const y = H0 + 50 + hash(i + 11) * 330;
+        const x = ((hash(i) * 5000 + t * (20 + hash(i + 5) * 30)) % 5000) - 2500;
+        const w = 40 + hash(i + 9) * 50;
+        c.moveTo(x - w, y);
+        c.quadraticCurveTo(x, y - 14, x + w, y);
+      }
+      c.stroke();
+      // نوارس
+      c.strokeStyle = INK;
+      c.lineWidth = 6;
+      for (let i = 0; i < 3; i++) {
+        const x = ((t * (40 + i * 12) + i * 700) % 3400) - 1700;
+        const y = -700 - i * 90 + Math.sin(t * 2 + i) * 20;
+        const f = Math.sin(t * 7 + i * 2) * 10;
+        c.beginPath();
+        c.moveTo(x - 34, y - 6 + f);
+        c.quadraticCurveTo(x - 16, y - 24 + f, x, y);
+        c.quadraticCurveTo(x + 16, y - 24 + f, x + 34, y - 6 + f);
+        c.stroke();
+      }
+    });
+    // الموج القريب الذي يصل للشاطئ
+    layer(ctx, v, cam, 0.75, (c) => {
+      const base = -60;
+      const sw = Math.sin(t * 0.9) * 26;
+      // رمل مبلول تحت خط الموج
+      c.fillStyle = '#e7bf78';
+      c.fillRect(-4500, base - 45, 9000, 500);
+      const wg = c.createLinearGradient(0, base - 170, 0, base);
+      wg.addColorStop(0, 'rgba(95,208,245,0)');
+      wg.addColorStop(1, '#5fd0f5');
+      c.fillStyle = wg;
+      c.beginPath();
+      c.moveTo(-4500, base - 170);
+      c.lineTo(4500, base - 170);
+      c.lineTo(4500, base + sw);
+      for (let x = 4500; x >= -4500; x -= 150) c.quadraticCurveTo(x + 75, base + sw + 22, x, base + sw + Math.sin(x * 0.01 + t * 2) * 8);
+      c.closePath();
+      c.fill();
+      c.strokeStyle = '#ffffff';
+      c.lineWidth = 10;
+      c.lineCap = 'round';
+      c.beginPath();
+      for (let x = -4500; x <= 4500; x += 150) {
+        const y = base + sw + Math.sin(x * 0.01 + t * 2) * 8;
+        if (x === -4500) c.moveTo(x, y);
+        else c.quadraticCurveTo(x - 75, y + 20, x, y);
+      }
+      c.stroke();
+    });
+    // الرمل
+    layer(ctx, v, cam, 1, (c) => {
+      c.fillStyle = '#f7d794';
+      c.fillRect(-4000, 0, 8000, 3000);
+      c.fillStyle = 'rgba(214,170,96,.55)';
+      for (let i = -40; i < 40; i++) {
+        ellipse(c, i * 110 + hash(i) * 80, 60 + hash(i + 4) * 520, 5, 4);
+        c.fill();
+      }
+      c.strokeStyle = INK;
+      c.lineWidth = 6;
+      c.beginPath();
+      c.moveTo(-4000, 0);
+      c.lineTo(4000, 0);
+      c.stroke();
+      // نجمة بحر وصدفة
+      c.save();
+      c.translate(-520, 170);
+      c.rotate(0.3);
+      star(c, 0, 0, 34, 15, 5, 0);
+      inked(c, '#ff7b6b', 4);
+      c.restore();
+      c.save();
+      c.translate(560, 120);
+      c.beginPath();
+      c.moveTo(-26, 10);
+      c.quadraticCurveTo(0, -42, 26, 10);
+      c.closePath();
+      inked(c, '#ffe0ef', 4);
+      c.strokeStyle = 'rgba(29,26,46,.45)';
+      c.lineWidth = 2.5;
+      c.beginPath();
+      for (let i = -2; i <= 2; i++) {
+        c.moveTo(0, 10);
+        c.lineTo(i * 9, -16 + Math.abs(i) * 5);
+      }
+      c.stroke();
+      c.restore();
+      // شمسية مخططة
+      c.save();
+      c.translate(-1150, 0);
+      c.strokeStyle = INK;
+      c.lineWidth = 14;
+      c.lineCap = 'round';
+      c.beginPath();
+      c.moveTo(30, 10);
+      c.lineTo(-20, -430);
+      c.stroke();
+      c.strokeStyle = '#ffffff';
+      c.lineWidth = 7;
+      c.stroke();
+      c.translate(-20, -430);
+      c.rotate(-0.12);
+      const cols = ['#e8412c', '#ffffff', '#e8412c', '#ffffff', '#e8412c'];
+      for (let i = 0; i < 5; i++) {
+        const a0 = Math.PI + (i / 5) * Math.PI, a1 = Math.PI + ((i + 1) / 5) * Math.PI;
+        c.beginPath();
+        c.moveTo(0, 0);
+        c.arc(0, 0, 260, a0, a1);
+        c.closePath();
+        inked(c, cols[i], 4);
+      }
+      c.restore();
+      // قلعة رمل
+      c.save();
+      c.translate(1250, 0);
+      roundRect(c, -110, -120, 220, 122, 8);
+      inked(c, '#efc778', 5);
+      for (const x of [-110, 50]) {
+        roundRect(c, x, -200, 60, 82, 6);
+        inked(c, '#efc778', 5);
+      }
+      c.beginPath();
+      c.moveTo(-30, -2);
+      c.lineTo(-30, -60);
+      c.quadraticCurveTo(0, -90, 30, -60);
+      c.lineTo(30, -2);
+      inked(c, '#c9974f', 4);
+      c.strokeStyle = INK;
+      c.lineWidth = 4;
+      c.beginPath();
+      c.moveTo(80, -200);
+      c.lineTo(80, -290);
+      c.stroke();
+      c.beginPath();
+      c.moveTo(80, -290);
+      c.lineTo(140, -270 + Math.sin(t * 4) * 6);
+      c.lineTo(80, -250);
+      c.closePath();
+      inked(c, '#20b2aa', 3);
+      c.restore();
+    });
+  }
+
   function green(ctx, v) {
     screenFill(ctx, v, '#00b140');
   }
 
-  const DRAW = { room, kitchen, park, city, desert, classroom, green };
+  const DRAW = { room, kitchen, park, city, desert, classroom, beach, green };
 
   function draw(ctx, id, v, cam, t) {
     (DRAW[id] || room)(ctx, v, cam, t);

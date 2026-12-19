@@ -145,6 +145,9 @@
     const linesTxt = n === 1 ? 'جملة واحدة' : n === 2 ? 'جملتان' : n + (n <= 10 ? ' جمل' : ' جملة');
     const scTxt = ns === 1 ? 'مشهد واحد' : ns === 2 ? 'مشهدان' : ns + (ns <= 10 ? ' مشاهد' : ' مشهداً');
     $('scriptStat').textContent = linesTxt + ' · ' + scTxt + ' · ' + fmtTime(P.duration);
+    try {
+      renderEpisodes();
+    } catch (err) { /* تجاهل */ }
     if (!$('titleText').value) $('titleText').placeholder = parsed.title ? 'من السيناريو: ' + parsed.title : 'يُؤخذ من أول سطر يبدأ بـ #';
     if (t > P.duration) t = P.duration;
     // إذا كان التشغيل جارياً نعيد جدولة الصوت من اللحظة الحالية
@@ -665,6 +668,11 @@
       KS.panels.renderChars();
       toast('رجع المشهد التجريبي بشخصياته الأصلية');
     });
+    renderEpisodes();
+    $('episodeChips').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-ep]');
+      if (b) loadEpisode(b.dataset.ep);
+    });
     $('btnBlank').addEventListener('click', () => {
       if (exporting) return;
       const n1 = app.state.chars[0].name, n2 = (app.state.chars[1] || app.state.chars[0]).name;
@@ -675,6 +683,32 @@
       const b = e.target.closest('[data-tab]');
       if (b) setTab(b.dataset.tab);
     });
+  }
+
+  // ===== الحلقات الجاهزة =====
+  function episodes() {
+    return KS.EPISODES || [{ id: 'demo', name: 'أول فيديو لخطّوط', script: KS.DEMO_SCRIPT }];
+  }
+  function renderEpisodes() {
+    const cur = app.state.script;
+    $('episodeChips').innerHTML = episodes()
+      .map((ep) => '<button type="button" class="chip' + (ep.script === cur ? ' on' : '') + '" data-ep="' + ep.id + '">' + ep.name + '</button>')
+      .join('');
+  }
+  function loadEpisode(id) {
+    if (exporting) return;
+    const ep = episodes().find((x) => x.id === id);
+    if (!ep) return;
+    const cur = (app.state.script || '').trim();
+    const isPreset = !cur || episodes().some((x) => x.script.trim() === cur);
+    if (!isPreset && !window.confirm('سيُستبدل السيناريو اللي كتبته بالحلقة «' + ep.name + '». متابعة؟')) return;
+    app.state.chars = deepCopy(KS.character.DEFAULT_CHARACTERS);
+    setScript(ep.script);
+    KS.panels.renderChars();
+    if (ep.format && ep.format !== S().format) {
+      setFormat(ep.format, true);
+      toast('جاهزة: «' + ep.name + '» بمقاس ' + (ep.format === 'portrait' ? 'الشورتس 9:16' : 'يوتيوب 16:9') + ' — اضغط تشغيل ▶');
+    } else toast('جاهزة: «' + ep.name + '» — اضغط تشغيل ▶');
   }
 
   function setScript(s) {
