@@ -646,7 +646,7 @@
       rebuild({ keepPanel: true });
       toast('تم! الفم سيتحرك مع صوتك الحقيقي');
     } catch (err) {
-      info.textContent = 'تعذّرت قراءة هذا الملف. جرّب ملف M4A أو MP3 أو WAV.';
+      info.textContent = 'تعذّرت قراءة «' + (file.name || 'الملف') + '» كصوت. اختر ملف MP3 أو M4A أو WAV.';
     }
   }
 

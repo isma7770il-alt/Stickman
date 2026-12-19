@@ -6,7 +6,7 @@
 <title>استوديو خطّوط</title>
 <meta name="claude:search" content="استوديو كرتون ستيك مان عربي يعمل في المتصفح وعلى الآيباد: تكتب سيناريو بالعربية فتتحرك الشخصيات وتتكلم بمزامنة الفم مع ترجمة متحركة كلمة بكلمة ومؤثرات صوتية كرتونية. فيه نظام ملابس وإكسسوارات، كاميرا تلقائية، خلفيات مرسومة، تبديل بين يوتيوب 16:9 وشورتس 9:16، وتصدير فيديو. يشبه برامج صناعة الرسوم المتحركة البسيطة ومحررات الفيديو القصيرة.">
 <meta name="theme-color" content="#ffd23f">
-<link rel="stylesheet" href="css/studio.css?v=4">
+<link rel="stylesheet" href="css/studio.css?v=5">
 </head>
 <body>
 <claude-header class="top">
@@ -49,7 +49,7 @@
       </div>
       <span class="time" id="tDur">0:00</span>
     </div>
-    <p class="hint" id="soundHint">نصيحة: إذا لم تسمع الصوت على الآيباد، ارفع مستوى الصوت. <span class="ver">· الإصدار 4</span></p>
+    <p class="hint" id="soundHint">نصيحة: إذا لم تسمع الصوت على الآيباد، ارفع مستوى الصوت. <span class="ver">· الإصدار 5</span></p>
   </section>
 
   <aside class="panel">
@@ -97,7 +97,7 @@
         <p class="voice-status" id="voiceStatus">🔇 الوضع الحالي: صامت — الفم يتحرك تلقائياً مع توقيت النص المكتوب</p>
         <div class="row wrap">
           <label class="btn hot small" for="audioFile" id="btnVoiceUpload">رفع صوتك (MP3 / WAV / M4A)</label>
-          <input type="file" id="audioFile" class="vh" accept="audio/*,.mp3,.wav,.m4a,.aac,.caf">
+          <input type="file" id="audioFile" class="vh" accept="*/*,audio/*,.mp3,.m4a,.wav,.aac,.caf">
           <button type="button" class="btn small ghost" id="btnVoiceRemove" hidden>إزالة الملف</button>
         </div>
         <small id="audioInfo">سجّل صوتك بتطبيق «المذكرات الصوتية» واقرأ جمل السيناريو بالترتيب، ثم ارفع الملف هنا.</small>
@@ -207,22 +207,22 @@
   window.addEventListener('unhandledrejection', function (e) { var r = e && e.reason; show(r && (r.message || r)); });
 })();
 </script>
-<script src="js/util.js?v=4"></script>
-<script src="js/arabic.js?v=4"></script>
-<script src="js/character.js?v=4"></script>
-<script src="js/outfits.js?v=4"></script>
-<script src="js/parser.js?v=4"></script>
-<script src="js/timeline.js?v=4"></script>
-<script src="js/animator.js?v=4"></script>
-<script src="js/effects.js?v=4"></script>
-<script src="js/backgrounds.js?v=4"></script>
-<script src="js/captions.js?v=4"></script>
-<script src="js/renderer.js?v=4"></script>
-<script src="js/audio.js?v=4"></script>
-<script src="js/voiceover.js?v=4"></script>
-<script src="js/exporter.js?v=4"></script>
-<script src="js/demo.js?v=4"></script>
-<script src="js/panels.js?v=4"></script>
-<script src="js/app.js?v=4"></script>
+<script src="js/util.js?v=5"></script>
+<script src="js/arabic.js?v=5"></script>
+<script src="js/character.js?v=5"></script>
+<script src="js/outfits.js?v=5"></script>
+<script src="js/parser.js?v=5"></script>
+<script src="js/timeline.js?v=5"></script>
+<script src="js/animator.js?v=5"></script>
+<script src="js/effects.js?v=5"></script>
+<script src="js/backgrounds.js?v=5"></script>
+<script src="js/captions.js?v=5"></script>
+<script src="js/renderer.js?v=5"></script>
+<script src="js/audio.js?v=5"></script>
+<script src="js/voiceover.js?v=5"></script>
+<script src="js/exporter.js?v=5"></script>
+<script src="js/demo.js?v=5"></script>
+<script src="js/panels.js?v=5"></script>
+<script src="js/app.js?v=5"></script>
 </body>
 </html>
