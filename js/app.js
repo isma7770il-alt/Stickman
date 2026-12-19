@@ -11,9 +11,9 @@
     chars: deepCopy(KS.character.DEFAULT_CHARACTERS),
     settings: {
       format: 'landscape',
-      voiceMode: 'babble',
+      voiceMode: 'none', // 'file' بعد رفع ملف صوتي، وإلا صامت
       speed: 1,
-      vol: { sfx: 0.9, voice: 0.85 },
+      vol: { sfx: 0.8, voice: 1 },
       autoSfx: true,
       autoCamera: true,
       captions: { on: true, style: 'viral', size: 1, pos: 'bottom', speakerColors: true },
@@ -493,20 +493,15 @@
   // ===== لوحة الصوت والترجمة =====
   function bindSettings() {
     const s = S();
-    // نوع الصوت
-    const vmEls = document.querySelectorAll('input[name=vm]');
-    vmEls.forEach((el) => {
-      el.checked = el.value === s.voiceMode;
-      el.addEventListener('change', () => {
-        if (!el.checked) return;
-        setVoiceMode(el.value);
-      });
-    });
+    // رفع ملف الصوت الحقيقي
     $('audioFile').addEventListener('change', (e) => {
       const f = e.target.files && e.target.files[0];
       if (f) loadVoiceFile(f);
-      e.target.value = '';
+      try {
+        e.target.value = '';
+      } catch (err) { /* تجاهل */ }
     });
+    $('btnVoiceRemove').addEventListener('click', removeVoiceFile);
     // السرعة
     const sp = $('speed');
     sp.value = s.speed;
@@ -594,21 +589,39 @@
     updateVoiceUi();
   }
 
-  function setVoiceMode(m) {
-    S().voiceMode = m;
-    app.audio.voiceMode = m === 'file' && !voiceFile ? 'babble' : m;
-    updateVoiceUi();
-    rebuild({ keepPanel: true });
-    if (m === 'file' && !voiceFile) toast('اختر ملف صوتك من الزر بالأسفل');
+  function updateVoiceUi() {
+    const on = !!voiceFile;
+    $('voiceCard').classList.toggle('on', on);
+    $('btnVoiceRemove').hidden = !on;
+    $('btnVoiceUpload').textContent = on ? 'تغيير الملف الصوتي' : 'رفع صوتك (MP3 / WAV / M4A)';
+    $('voiceStatus').textContent = on
+      ? '🎙️ صوتك الحقيقي: ' + voiceFile.name + ' (' + fmtTime(voiceFile.analysis.duration) + ')'
+      : '🔇 الوضع الحالي: صامت — الفم يتحرك تلقائياً مع توقيت النص المكتوب';
+    $('audioInfo').textContent = on
+      ? 'وُزّعت كلمات السيناريو على صوتك تلقائياً، والفم والترجمة يتحركان معه. (إذا أعدت فتح الصفحة ارفع الملف مرة ثانية)'
+      : 'سجّل صوتك بتطبيق «المذكرات الصوتية» واقرأ جمل السيناريو بالترتيب، ثم ارفع الملف هنا.';
   }
 
-  function updateVoiceUi() {
-    const m = S().voiceMode;
-    document.querySelectorAll('#voiceMode .opt').forEach((o) => o.classList.toggle('on', o.querySelector('input').checked));
-    $('uploadBox').hidden = m !== 'file';
-    if (voiceFile) {
-      $('audioInfo').textContent = '✓ ' + voiceFile.name + ' (' + fmtTime(voiceFile.analysis.duration) + ') — الكلمات وُزّعت على صوتك تلقائياً، والفم يتحرك مع صوتك.';
-    }
+  function removeVoiceFile() {
+    voiceFile = null;
+    app.audio.voiceBuffer = null;
+    app.audio.voiceMode = 'none';
+    S().voiceMode = 'none';
+    if (app.playing) pause();
+    updateVoiceUi();
+    rebuild({ keepPanel: true });
+    toast('رجعنا للوضع الصامت — الفم يتحرك مع النص');
+  }
+
+  // قراءة الملف (مع بديل لنسخ Safari القديمة)
+  function readFileBuffer(file) {
+    if (file.arrayBuffer) return file.arrayBuffer();
+    return new Promise((resolve, reject) => {
+      const fr = new FileReader();
+      fr.onload = () => resolve(fr.result);
+      fr.onerror = () => reject(fr.error);
+      fr.readAsArrayBuffer(file);
+    });
   }
 
   async function loadVoiceFile(file) {
@@ -617,23 +630,23 @@
     try {
       const ctx = app.audio.ensure();
       if (!ctx) throw new Error('no audio');
-      const ab = await file.arrayBuffer();
+      const ab = await readFileBuffer(file);
       const buffer = await KS.voiceover.decode(ctx, ab);
       const analysis = KS.voiceover.analyze(buffer);
       if (!analysis.segments.length) {
         info.textContent = 'الملف صامت تقريباً، جرّب تسجيلاً أوضح.';
         return;
       }
+      if (app.playing) pause();
       voiceFile = { buffer, analysis, name: file.name };
       app.audio.voiceBuffer = buffer;
-      S().voiceMode = 'file';
-      $('vmFile').checked = true;
       app.audio.voiceMode = 'file';
+      S().voiceMode = 'file';
       updateVoiceUi();
       rebuild({ keepPanel: true });
       toast('تم! الفم سيتحرك مع صوتك الحقيقي');
     } catch (err) {
-      info.textContent = 'تعذّرت قراءة هذا الملف. جرّب ملف m4a أو mp3 أو wav.';
+      info.textContent = 'تعذّرت قراءة هذا الملف. جرّب ملف M4A أو MP3 أو WAV.';
     }
   }
 
@@ -930,45 +943,73 @@
   }
 
   // ===== الإقلاع =====
-  function start(hotData) {
-    const saved = hotData && hotData.state ? hotData.state : store.get(STORE_KEY);
-    app.state = merge(DEFAULTS, saved);
-    // ملف الصوت لا يُحفظ، فنرجع للصوت الكرتوني بعد إعادة التحميل
-    if (app.state.settings.voiceMode === 'file') app.state.settings.voiceMode = 'babble';
-    app.audio.voiceMode = app.state.settings.voiceMode;
-    if (window.claude && window.claude.hot && window.claude.hot.snapshot) {
-      try {
-        window.claude.hot.snapshot(() => ({ state: app.state }));
-      } catch (e) { /* تجاهل */ }
+  // كل خطوة إقلاع معزولة: فشل جزء واحد لا يوقف الرسم ولا التشغيل
+  function step(name, fn) {
+    try {
+      fn();
+    } catch (err) {
+      if (window.console) console.error('boot step failed:', name, err);
+      if (window.KS_SHOW_ERROR) window.KS_SHOW_ERROR(name + ': ' + (err && err.message ? err.message : err));
     }
-    KS.panels.init(app);
-    bindScript();
-    bindSettings();
-    bindTransport();
-    bindClean();
-    bindExport();
-    $('fmtSeg').addEventListener('click', (e) => {
-      const b = e.target.closest('[data-fmt]');
-      if (b && !exporting) setFormat(b.dataset.fmt);
+  }
+
+  let started = false;
+  function start(hotData) {
+    if (started) return;
+    started = true;
+    // حلقة الرسم تبدأ أولاً قبل أي شيء آخر
+    requestAnimationFrame(loop);
+    window.KS.app = app;
+    step('state', () => {
+      const saved = hotData && hotData.state ? hotData.state : store.get(STORE_KEY);
+      app.state = merge(DEFAULTS, saved);
     });
-    setTab(app.state.settings.tab || 'script');
-    setFormat(app.state.settings.format, true);
-    rebuild();
-    window.addEventListener('resize', fitStage);
-    window.addEventListener('orientationchange', () => setTimeout(fitStage, 250));
-    if (window.ResizeObserver) new ResizeObserver(() => fitStage()).observe($('stageBox'));
-    // الخطوط العربية قبل أول رسم
-    const fonts = ['400 60px "Lalezar"', '800 60px "Baloo Bhaijaan 2"', '700 40px "Cairo"'];
-    const waitFonts = document.fonts && document.fonts.load
-      ? Promise.all(fonts.map((f) => document.fonts.load(f, 'خطّوط abc').catch(() => null)))
-      : Promise.resolve();
-    Promise.race([waitFonts, new Promise((r) => setTimeout(r, 2500))]).then(() => {
+    if (!app.state) app.state = merge(DEFAULTS, null);
+    // لا يوجد صوت مولَّد: بدون ملف مرفوع يعمل الاستوديو صامتاً (والملف لا يُحفظ بين الزيارات)
+    app.state.settings.voiceMode = 'none';
+    app.audio.voiceMode = 'none';
+    step('hot', () => {
+      if (window.claude && window.claude.hot && window.claude.hot.snapshot) window.claude.hot.snapshot(() => ({ state: app.state }));
+    });
+    step('panels', () => KS.panels.init(app));
+    step('script', bindScript);
+    step('settings', bindSettings);
+    step('transport', bindTransport);
+    step('clean', bindClean);
+    step('export', bindExport);
+    step('format-buttons', () => {
+      $('fmtSeg').addEventListener('click', (e) => {
+        const b = e.target.closest('[data-fmt]');
+        if (b && !exporting) setFormat(b.dataset.fmt);
+      });
+    });
+    step('tab', () => setTab(app.state.settings.tab || 'script'));
+    step('format', () => setFormat(app.state.settings.format, true));
+    step('build', () => rebuild());
+    step('resize', () => {
+      window.addEventListener('resize', fitStage);
+      window.addEventListener('orientationchange', () => setTimeout(fitStage, 250));
+      if (window.ResizeObserver) new ResizeObserver(() => fitStage()).observe($('stageBox'));
+    });
+    // الخطوط العربية قبل أول رسم (مع مهلة: لا ننتظر للأبد)
+    const fontsDone = () => {
+      if (fontsReady) return;
       fontsReady = true;
       dirty = true;
       $('loading').hidden = true;
+    };
+    setTimeout(fontsDone, 2500);
+    step('fonts', () => {
+      const fonts = ['400 60px "Lalezar"', '800 60px "Baloo Bhaijaan 2"', '700 40px "Cairo"'];
+      if (!document.fonts || !document.fonts.load) return fontsDone();
+      Promise.all(fonts.map((f) => {
+        try {
+          return Promise.resolve(document.fonts.load(f, 'خطّوط abc')).catch(() => null);
+        } catch (e) {
+          return null;
+        }
+      })).then(fontsDone, fontsDone);
     });
-    requestAnimationFrame(loop);
-    window.KS.app = app;
     app.debug = {
       get t() { return t; },
       set t(v) { seek(v); },
@@ -981,6 +1022,13 @@
   }
 
   const hot = window.claude && window.claude.hot;
-  if (hot && typeof hot.ready === 'function') hot.ready(start);
-  else start((hot && hot.data) || {});
+  if (hot && typeof hot.ready === 'function') {
+    try {
+      hot.ready(start);
+    } catch (e) {
+      start({});
+    }
+    // احتياط: إذا لم يستدعِ المضيف start خلال ثانيتين نبدأ بأنفسنا
+    setTimeout(() => start({}), 2000);
+  } else start((hot && hot.data) || {});
 })();

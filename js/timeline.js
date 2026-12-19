@@ -278,9 +278,16 @@
           continue;
         }
         if (it.type === 'cue') {
-          let adv = 0;
-          for (const c of it.cues) adv = Math.max(adv, runCue(c.cue, t, present[0]));
-          t += adv;
+          // الأوامر في السطر الواحد تبدأ معاً، و«انتظار» يؤخّر ما بعده بالترتيب
+          let cur = t, end = t;
+          for (const c of it.cues) {
+            const adv = runCue(c.cue, cur, present[0]);
+            if (c.cue.kind === 'wait') {
+              cur += adv;
+              end = Math.max(end, cur);
+            } else end = Math.max(end, cur + adv);
+          }
+          t = end;
           continue;
         }
         if (it.type === 'say' || it.type === 'narrate') {

@@ -239,3 +239,17 @@ body.clean .bigplay { display: none; }
   .char-head canvas { width: 100px; height: 130px; }
 }
 @media (prefers-reduced-motion: reduce) { .btn, .toast, .bar i { transition: none; } }
+
+/* بطاقة الصوت الحقيقي */
+.voice-card { border: 3px solid var(--line); border-radius: 14px; padding: 10px 12px; display: grid; gap: 8px; background: var(--soft); margin-bottom: 8px; }
+.voice-card.on { background: var(--sel); color: #1d1a2e; }
+.voice-card.on small { color: #1d1a2e; }
+.voice-status { margin: 0; font: 800 15px var(--head); }
+.voice-card small { font-size: 13px; color: var(--muted); line-height: 1.45; }
+.vh { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; clip: rect(0 0 0 0); pointer-events: none; }
+label.btn { cursor: pointer; }
+
+/* رسالة خطأ تظهر على المسرح بدل الشاشة السوداء الصامتة */
+.errbox { position: absolute; inset: auto 10px 10px 10px; z-index: 5; background: #fff0d6; color: #7a3d00; border: 3px solid #1d1a2e; border-radius: 12px; padding: 8px 12px; font: 700 14px/1.5 var(--head); line-height: 1.5; direction: rtl; }
+.errbox code { direction: ltr; unicode-bidi: embed; font-size: 12px; word-break: break-all; }
+.ver { opacity: .7; }

@@ -181,7 +181,7 @@
       '<div class="char-head"><canvas width="260" height="340" data-prev="' + id + '"></canvas><div class="meta">' +
       '<input type="text" id="name-' + id + '" data-field="name" value="' + esc(c.name) + '" aria-label="اسم الشخصية">' +
       '<div class="emos">' + Object.keys(A.EMOTION_NAMES).map((k) => '<button type="button" class="chip' + (k === emo ? ' on' : '') + '" data-emo="' + k + '">' + A.EMOTION_NAMES[k] + '</button>').join('') + '</div>' +
-      '<div class="mini-row"><button type="button" class="btn small" data-voice="1">اختبار الصوت</button>' + (i > 0 ? '<button type="button" class="btn small ghost" data-del="1">حذف</button>' : '') + '</div>' +
+      (i > 0 ? '<div class="mini-row"><button type="button" class="btn small ghost" data-del="1">حذف</button></div>' : '') +
       '</div></div>' +
       '<div class="char-body">' +
       '<h4>الطقم الجاهز</h4><div class="chips">' + Object.keys(O.PRESETS).map((k) => '<button type="button" class="chip" data-preset="' + k + '">' + O.PRESETS[k].name + '</button>').join('') + '</div>' +
@@ -199,7 +199,6 @@
       '<h4>لون البشرة</h4>' + swatches(id, 'skin', SKINS, c.skin) +
       '<h4>لون الشعر</h4>' + swatches(id, 'hairColor', HAIR_COLORS, c.hairColor) +
       '<label class="field">الطول<input type="range" id="scale-' + id + '" data-field="scale" min="0.75" max="1.15" step="0.01" value="' + c.scale + '"></label>' +
-      '<label class="field">طبقة الصوت<input type="range" id="pitch-' + id + '" data-field="pitch" min="110" max="420" step="5" value="' + c.pitch + '"></label>' +
       '</div></div>';
   }
 
@@ -215,10 +214,6 @@
       if (b.dataset.emo) {
         previewEmo[c.id] = b.dataset.emo;
         card.querySelectorAll('[data-emo]').forEach((x) => x.classList.toggle('on', x === b));
-        return;
-      }
-      if (b.dataset.voice) {
-        app.audio.previewVoice(c);
         return;
       }
       if (b.dataset.del) {
@@ -266,7 +261,7 @@
       if (!card) return;
       const c = app.state.chars.find((x) => x.id === card.dataset.cid);
       const el = e.target;
-      if (el.dataset.field === 'scale' || el.dataset.field === 'pitch') {
+      if (el.dataset.field === 'scale') {
         c[el.dataset.field] = parseFloat(el.value);
         app.charsChanged(true);
       } else if (el.dataset.field === 'signText') {
