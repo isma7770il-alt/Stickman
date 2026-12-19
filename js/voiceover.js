@@ -12,6 +12,20 @@
     });
   }
 
+  // فك ترميز بدون لمس محرك الصوت: يُستخدم عند فتح الصفحة لاسترجاع الصوت المحفوظ،
+  // لأن تشغيل الصوت في iPad يجب أن يبدأ من ضغطة زر، وفك الترميز هنا لا يحتاج ضغطة.
+  function decodeOffline(arrayBuffer) {
+    const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+    if (!OAC) return Promise.reject(new Error('no offline audio'));
+    let ctx;
+    try {
+      ctx = new OAC(1, 1, 44100);
+    } catch (e) {
+      return Promise.reject(e);
+    }
+    return decode(ctx, arrayBuffer);
+  }
+
   function analyze(buffer) {
     const sr = buffer.sampleRate;
     const n = buffer.length;
@@ -163,5 +177,5 @@
     return last[1];
   }
 
-  KS.voiceover = { decode, analyze, align };
+  KS.voiceover = { decode, decodeOffline, analyze, align };
 })();

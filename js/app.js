@@ -592,20 +592,49 @@
     updateVoiceUi();
   }
 
+  // عزل اسم الملف داخل النص العربي حتى لا يختلط ترتيب "صوتي.m4a" مع ما حوله
+  const iso = (str) => '\u2068' + str + '\u2069';
+
   function updateVoiceUi() {
     const on = !!voiceFile;
     $('voiceCard').classList.toggle('on', on);
     $('btnVoiceRemove').hidden = !on;
     $('btnVoiceUpload').textContent = on ? 'تغيير الملف الصوتي' : 'رفع صوتك (MP3 / WAV / M4A)';
+    if (!on && voiceRestoring) {
+      $('voiceStatus').textContent = '⏳ جارٍ تجهيز صوتك المحفوظ…';
+      $('audioInfo').textContent = 'لحظة واحدة، نسترجع آخر ملف صوتي رفعته.';
+      return;
+    }
     $('voiceStatus').textContent = on
-      ? '🎙️ صوتك الحقيقي: ' + voiceFile.name + ' (' + fmtTime(voiceFile.analysis.duration) + ')'
+      ? '🎙️ صوتك الحقيقي: ' + iso(voiceFile.name) + ' (' + fmtTime(voiceFile.analysis.duration) + ')'
       : '🔇 الوضع الحالي: صامت — الفم يتحرك تلقائياً مع توقيت النص المكتوب';
-    $('audioInfo').textContent = on
-      ? 'وُزّعت كلمات السيناريو على صوتك تلقائياً، والفم والترجمة يتحركان معه. (إذا أعدت فتح الصفحة ارفع الملف مرة ثانية)'
-      : 'سجّل صوتك بتطبيق «المذكرات الصوتية» واقرأ جمل السيناريو بالترتيب، ثم ارفع الملف هنا.';
+    let info;
+    if (!on) info = 'سجّل صوتك بتطبيق «المذكرات الصوتية» واقرأ جمل السيناريو بالترتيب، ثم ارفع الملف هنا. سيُحفظ تلقائياً ولن تحتاج رفعه مرة ثانية.';
+    else if (voiceFile.saved === false) info = 'وُزّعت كلمات السيناريو على صوتك. ⚠️ لم نستطع حفظه في ذاكرة المتصفح (ربما التصفح الخاص مفعّل أو الذاكرة ممتلئة)، فستحتاج رفعه مرة ثانية عند فتح الصفحة.';
+    else if (voiceFile.saved === null) info = 'وُزّعت كلمات السيناريو على صوتك، والفم والترجمة يتحركان معه. جارٍ حفظه في ذاكرة المتصفح…';
+    else info = '💾 محفوظ في ذاكرة هذا المتصفح وجاهز كلما فتحت الاستوديو أو صنعت فيديو جديداً. الفم والترجمة يتحركان مع صوتك.';
+    $('audioInfo').textContent = info;
+  }
+
+  // ===== الملف الصوتي: رفع، حفظ دائم في ذاكرة المتصفح، استرجاع، حذف =====
+  // كل عملية تزيد الرقم، فلا تكتب عملية قديمة بطيئة فوق اختيار أحدث منها
+  let voiceGen = 0;
+  let voiceRestoring = false;
+
+  function applyVoice(buffer, analysis, name, saved) {
+    if (app.playing) pause();
+    voiceFile = { buffer, analysis, name, saved };
+    app.audio.voiceBuffer = buffer;
+    app.audio.voiceMode = 'file';
+    S().voiceMode = 'file';
+    updateVoiceUi();
+    rebuild({ keepPanel: true });
   }
 
   function removeVoiceFile() {
+    if (voiceFile && voiceFile.saved && !window.confirm('حذف الملف الصوتي «' + iso(voiceFile.name) + '» من الاستوديو؟\nالملف الأصلي يبقى في ملفات الآيباد.')) return;
+    voiceGen++;
+    voiceRestoring = false;
     voiceFile = null;
     app.audio.voiceBuffer = null;
     app.audio.voiceMode = 'none';
@@ -613,7 +642,8 @@
     if (app.playing) pause();
     updateVoiceUi();
     rebuild({ keepPanel: true });
-    toast('رجعنا للوضع الصامت — الفم يتحرك مع النص');
+    if (KS.voiceStore) KS.voiceStore.clear().catch(() => {});
+    toast('حُذف صوتك — رجعنا للوضع الصامت والفم يتحرك مع النص');
   }
 
   // قراءة الملف (مع بديل لنسخ Safari القديمة)
@@ -628,28 +658,68 @@
   }
 
   async function loadVoiceFile(file) {
+    const gen = ++voiceGen;
+    voiceRestoring = false;
     const info = $('audioInfo');
     info.textContent = 'جارٍ تحليل الصوت…';
+    let buffer, analysis, copy;
     try {
       const ctx = app.audio.ensure();
       if (!ctx) throw new Error('no audio');
       const ab = await readFileBuffer(file);
-      const buffer = await KS.voiceover.decode(ctx, ab);
-      const analysis = KS.voiceover.analyze(buffer);
-      if (!analysis.segments.length) {
-        info.textContent = 'الملف صامت تقريباً، جرّب تسجيلاً أوضح.';
-        return;
-      }
-      if (app.playing) pause();
-      voiceFile = { buffer, analysis, name: file.name };
-      app.audio.voiceBuffer = buffer;
-      app.audio.voiceMode = 'file';
-      S().voiceMode = 'file';
-      updateVoiceUi();
-      rebuild({ keepPanel: true });
-      toast('تم! الفم سيتحرك مع صوتك الحقيقي');
+      // نسخة للحفظ: فك الترميز يُفرغ البيانات الأصلية
+      copy = ab.slice(0);
+      buffer = await KS.voiceover.decode(ctx, ab);
+      analysis = KS.voiceover.analyze(buffer);
     } catch (err) {
-      info.textContent = 'تعذّرت قراءة «' + (file.name || 'الملف') + '» كصوت. اختر ملف MP3 أو M4A أو WAV.';
+      if (gen === voiceGen) info.textContent = 'تعذّرت قراءة «' + iso(file.name || 'الملف') + '» كصوت. اختر ملف MP3 أو M4A أو WAV.';
+      return;
+    }
+    if (gen !== voiceGen) return; // اختار المستخدم ملفاً آخر أو حذفه أثناء التحليل
+    if (!analysis.segments.length) {
+      info.textContent = 'الملف صامت تقريباً، جرّب تسجيلاً أوضح.';
+      return;
+    }
+    const name = file.name || 'صوتي';
+    applyVoice(buffer, analysis, name, null);
+    toast('تم! الفم سيتحرك مع صوتك الحقيقي');
+    let saved = false;
+    try {
+      if (!KS.voiceStore) throw new Error('no store');
+      await KS.voiceStore.save({ name, type: file.type || '', size: copy.byteLength, data: copy, savedAt: Date.now() });
+      saved = true;
+    } catch (err) { /* الحفظ غير متاح: يعمل الملف في هذه الزيارة فقط */ }
+    // إذا حُذف الملف أو تغيّر أثناء الحفظ: عملية الحذف/الحفظ الأحدث تُنفَّذ بعد هذه بالترتيب
+    if (gen !== voiceGen) return;
+    voiceFile.saved = saved;
+    updateVoiceUi();
+    if (saved) toast('💾 حُفظ صوتك — سيكون جاهزاً كلما فتحت الاستوديو', 3200);
+  }
+
+  // عند فتح الصفحة: نسترجع آخر ملف صوتي محفوظ بدون الحاجة لرفعه من جديد
+  async function restoreVoice() {
+    if (!KS.voiceStore) return;
+    const gen = ++voiceGen;
+    voiceRestoring = true;
+    updateVoiceUi();
+    let rec = null, buffer = null, analysis = null;
+    try {
+      rec = await KS.voiceStore.load();
+      if (rec) {
+        buffer = await KS.voiceover.decodeOffline(rec.data.slice(0));
+        analysis = KS.voiceover.analyze(buffer);
+      }
+    } catch (err) {
+      buffer = null;
+    }
+    if (gen !== voiceGen) return; // رفع المستخدم ملفاً جديداً أثناء الاسترجاع
+    voiceRestoring = false;
+    if (rec && buffer && analysis && analysis.segments.length) {
+      applyVoice(buffer, analysis, rec.name || 'صوتي', true);
+      toast('🎙️ رجع صوتك المحفوظ: ' + iso(rec.name || 'صوتي'), 3000);
+    } else {
+      // لا يوجد ملف محفوظ أو تعذّر تجهيزه: نبقى صامتين بهدوء (ولا نحذف المحفوظ تلقائياً)
+      updateVoiceUi();
     }
   }
 
@@ -999,7 +1069,7 @@
       app.state = merge(DEFAULTS, saved);
     });
     if (!app.state) app.state = merge(DEFAULTS, null);
-    // لا يوجد صوت مولَّد: بدون ملف مرفوع يعمل الاستوديو صامتاً (والملف لا يُحفظ بين الزيارات)
+    // لا يوجد صوت مولَّد: نبدأ صامتين، ثم يُسترجع آخر ملف صوتي محفوظ في ذاكرة المتصفح (إن وُجد)
     app.state.settings.voiceMode = 'none';
     app.audio.voiceMode = 'none';
     step('hot', () => {
@@ -1020,6 +1090,9 @@
     step('tab', () => setTab(app.state.settings.tab || 'script'));
     step('format', () => setFormat(app.state.settings.format, true));
     step('build', () => rebuild());
+    step('voice-restore', () => {
+      restoreVoice().catch(() => {});
+    });
     step('resize', () => {
       window.addEventListener('resize', fitStage);
       window.addEventListener('orientationchange', () => setTimeout(fitStage, 250));
@@ -1052,6 +1125,8 @@
       get exporting() { return !!exporting; },
       get lastExport() { return lastExport; },
       loadVoiceFile,
+      restoreVoice,
+      get voiceFile() { return voiceFile; },
     };
   }
 
