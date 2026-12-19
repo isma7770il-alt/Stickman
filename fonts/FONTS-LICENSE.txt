@@ -1,0 +1,7 @@
+Fonts bundled in this folder (Arabic + Latin subsets, WOFF2):
+
+- Baloo Bhaijaan 2 — Copyright Ek Type. Licensed under the SIL Open Font License 1.1.
+- Cairo — Copyright The Cairo Project Authors. Licensed under the SIL Open Font License 1.1.
+- Lalezar — Copyright Borna Izadpanah. Licensed under the SIL Open Font License 1.1.
+
+The full license text is available at https://openfontlicense.org

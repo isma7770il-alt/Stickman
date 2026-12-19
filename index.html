@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>استوديو خطّوط</title>
+<meta name="claude:search" content="استوديو كرتون ستيك مان عربي يعمل في المتصفح وعلى الآيباد: تكتب سيناريو بالعربية فتتحرك الشخصيات وتتكلم بمزامنة الفم مع ترجمة متحركة كلمة بكلمة ومؤثرات وموسيقى. فيه نظام ملابس وإكسسوارات، كاميرا تلقائية، خلفيات مرسومة، تبديل بين يوتيوب 16:9 وشورتس 9:16، وتصدير فيديو. يشبه برامج صناعة الرسوم المتحركة البسيطة ومحررات الفيديو القصيرة.">
+<meta name="theme-color" content="#ffd23f">
+<link rel="stylesheet" href="css/studio.css">
+</head>
+<body>
+<claude-header class="top">
+  <div class="brand">
+    <svg class="logo" viewBox="0 0 64 64" aria-hidden="true">
+      <path d="M33 14c-2-8 6-12 9-8 3 3-1 7-4 5" fill="none" stroke="#1d1a2e" stroke-width="7" stroke-linecap="round"/>
+      <path d="M33 14c-2-8 6-12 9-8 3 3-1 7-4 5" fill="none" stroke="#ff7b1c" stroke-width="4" stroke-linecap="round"/>
+      <circle cx="32" cy="36" r="22" fill="#fffaf0" stroke="#1d1a2e" stroke-width="4"/>
+      <ellipse cx="27" cy="34" rx="4" ry="5.5" fill="#1d1a2e"/><ellipse cx="39" cy="34" rx="4" ry="5.5" fill="#1d1a2e"/>
+      <path d="M26 44q7 6 14 0" fill="none" stroke="#1d1a2e" stroke-width="3.5" stroke-linecap="round"/>
+    </svg>
+    <div><b>استوديو خطّوط</b><small>كرتون ستيك مان لليوتيوب والشورتس</small></div>
+  </div>
+  <div class="seg" id="fmtSeg" role="group" aria-label="مقاس الفيديو">
+    <button type="button" data-fmt="landscape" id="fmtL"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/></svg>يوتيوب 16:9</button>
+    <button type="button" data-fmt="portrait" id="fmtP"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/></svg>شورتس 9:16</button>
+  </div>
+  <div class="grow"></div>
+  <button type="button" class="btn ghost" id="btnClean"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>عرض نظيف</button>
+  <button type="button" class="btn hot" id="btnExport"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6"/></svg>تصدير الفيديو</button>
+</claude-header>
+
+<main class="layout">
+  <section class="stage-col">
+    <div class="stage-box" id="stageBox">
+      <div class="stage" id="stage">
+        <canvas id="cv" aria-label="مسرح الكرتون"></canvas>
+        <button type="button" class="bigplay" id="bigPlay" aria-label="تشغيل"><svg viewBox="0 0 24 24"><path d="M8 5l12 7-12 7z"/></svg></button>
+        <div class="loading" id="loading">جارٍ تجهيز الاستوديو…</div>
+      </div>
+    </div>
+    <div class="transport">
+      <button type="button" class="round play" id="btnPlay" aria-label="تشغيل/إيقاف"><svg viewBox="0 0 24 24" class="i-play"><path d="M8 5l12 7-12 7z"/></svg><svg viewBox="0 0 24 24" class="i-pause"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button>
+      <button type="button" class="round" id="btnRestart" aria-label="من البداية"><svg viewBox="0 0 24 24"><path d="M5 5v14M19 5L8 12l11 7z"/></svg></button>
+      <span class="time" id="tCur">0:00</span>
+      <div class="scrub">
+        <div class="marks" id="marks"></div>
+        <input type="range" id="scrub" min="0" max="1000" value="0" step="1" aria-label="الخط الزمني">
+      </div>
+      <span class="time" id="tDur">0:00</span>
+    </div>
+    <p class="hint" id="soundHint">نصيحة: إذا لم تسمع الصوت على الآيباد، تأكد أن زر الصامت مغلق وارفع الصوت.</p>
+  </section>
+
+  <aside class="panel">
+    <nav class="tabs" role="tablist">
+      <button type="button" role="tab" data-tab="script" id="tab-btn-script" class="on">السيناريو</button>
+      <button type="button" role="tab" data-tab="chars" id="tab-btn-chars">الشخصيات</button>
+      <button type="button" role="tab" data-tab="audio" id="tab-btn-audio">الصوت</button>
+      <button type="button" role="tab" data-tab="caps" id="tab-btn-caps">الترجمة</button>
+    </nav>
+
+    <!-- السيناريو -->
+    <div class="tab on" id="tab-script" role="tabpanel">
+      <div class="tools" id="scriptTools"></div>
+      <div class="picker" id="picker" hidden></div>
+      <textarea id="script" dir="rtl" spellcheck="false" autocomplete="off" aria-label="نص السيناريو"></textarea>
+      <div class="warn" id="warnings"></div>
+      <div class="row wrap">
+        <button type="button" class="btn small" id="btnDemo">استرجاع المشهد التجريبي</button>
+        <button type="button" class="btn small ghost" id="btnBlank">قصة جديدة</button>
+        <span class="stat" id="scriptStat"></span>
+      </div>
+      <details class="help">
+        <summary>كيف أكتب السيناريو؟</summary>
+        <ul>
+          <li><code>خطّوط (سعيد): أهلاً يا أصدقاء!</code> جملة يقولها خطّوط وهو سعيد.</li>
+          <li><code>[مشهد: مطبخ | انتقال: دائرة | موسيقى: مرحة]</code> مشهد جديد.</li>
+          <li><code>{صوت: بوينغ}</code> مؤثر صوتي، و<code>{حركة: يقفز}</code> حركة، و<code>{كاميرا: زووم}</code> حركة كاميرا.</li>
+          <li><code>[ملابس خطّوط: طاهي]</code> تغيير الملابس، و<code>{انتظار: 1}</code> توقف ثانية.</li>
+          <li>ضع الكلمة المهمة بين نجمتين <code>*هكذا*</code> لتكبر في الترجمة وتقترب الكاميرا.</li>
+          <li>المشاعر: سعيد، حزين، غاضب، مصدوم، يفكر، يضحك، خائف، ماكر، محرج، متحمس، دايخ.</li>
+        </ul>
+      </details>
+    </div>
+
+    <!-- الشخصيات -->
+    <div class="tab" id="tab-chars" role="tabpanel">
+      <div id="charList"></div>
+      <button type="button" class="btn small" id="btnAddChar">إضافة شخصية</button>
+    </div>
+
+    <!-- الصوت -->
+    <div class="tab" id="tab-audio" role="tabpanel">
+      <h3>صوت الكلام</h3>
+      <div class="cards3" id="voiceMode">
+        <label class="opt"><input type="radio" name="vm" value="babble" id="vmBabble"><b>صوت كرتوني</b><small>يُولَّد تلقائياً من النص ويتزامن مع الفم</small></label>
+        <label class="opt"><input type="radio" name="vm" value="file" id="vmFile"><b>صوتي الحقيقي</b><small>ارفع تسجيلك ويتحرك الفم معه</small></label>
+        <label class="opt"><input type="radio" name="vm" value="none" id="vmNone"><b>بدون كلام</b><small>موسيقى ومؤثرات فقط</small></label>
+      </div>
+      <div class="upload" id="uploadBox">
+        <label class="btn small" for="audioFile">اختيار ملف صوتي</label>
+        <input type="file" id="audioFile" accept="audio/*,video/mp4,video/quicktime,.m4a,.mp3,.wav,.aac,.ogg,.webm" hidden>
+        <span id="audioInfo">لم يُرفع ملف بعد. سجّل صوتك بتطبيق المذكرات الصوتية ثم اختره هنا.</span>
+      </div>
+      <label class="field">سرعة الكلام <output id="speedOut">1×</output><input type="range" id="speed" min="0.6" max="1.6" step="0.05"></label>
+      <h3>مستوى الصوت</h3>
+      <label class="field">الموسيقى<input type="range" id="volMusic" min="0" max="1" step="0.05"></label>
+      <label class="field">المؤثرات<input type="range" id="volSfx" min="0" max="1" step="0.05"></label>
+      <label class="field">الأصوات<input type="range" id="volVoice" min="0" max="1" step="0.05"></label>
+      <label class="check"><input type="checkbox" id="autoSfx"> مؤثرات تلقائية مع الحركات (قفز، سقوط، دخول…)</label>
+      <label class="check"><input type="checkbox" id="autoCam"> كاميرا تلقائية (زووم على الجمل القوية واهتزاز عند الارتطام)</label>
+      <h3>جرّب المؤثرات</h3>
+      <div class="chips" id="sfxPad"></div>
+      <h3>جرّب الموسيقى</h3>
+      <div class="chips" id="musicPad"></div>
+    </div>
+
+    <!-- الترجمة -->
+    <div class="tab" id="tab-caps" role="tabpanel">
+      <label class="check"><input type="checkbox" id="capOn"> إظهار الترجمة كلمة بكلمة</label>
+      <h3>الشكل</h3>
+      <div class="chips big" id="capStyle"></div>
+      <label class="field">الحجم<input type="range" id="capSize" min="0.7" max="1.4" step="0.05"></label>
+      <h3>المكان</h3>
+      <div class="seg small" id="capPos">
+        <button type="button" data-pos="top" id="capTop">أعلى</button>
+        <button type="button" data-pos="middle" id="capMid">وسط</button>
+        <button type="button" data-pos="bottom" id="capBot">أسفل</button>
+      </div>
+      <label class="check"><input type="checkbox" id="capColors"> لون الكلمة الحالية حسب الشخصية المتكلمة</label>
+      <label class="check"><input type="checkbox" id="comicWords"> كلمات مؤثرات كرتونية (طاخ! بوم!)</label>
+      <h3>العنوان والعلامة</h3>
+      <label class="check"><input type="checkbox" id="showTitle"> عنوان كبير أعلى الفيديو (مثالي للشورتس)</label>
+      <label class="field">العنوان<input type="text" id="titleText" placeholder="يُؤخذ من أول سطر يبدأ بـ #"></label>
+      <label class="field">اسم قناتك (يظهر في الزاوية)<input type="text" id="watermark" placeholder="مثال: قناة خطّوط"></label>
+    </div>
+  </aside>
+</main>
+
+<!-- نافذة التصدير -->
+<div class="modal" id="exportModal" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="expTitle">
+    <h2 id="expTitle">تصدير الفيديو</h2>
+    <div id="expSetup">
+      <p class="lead" id="expSummary"></p>
+      <div class="row wrap">
+        <label class="field inline">الجودة
+          <select id="expQuality"><option value="1">1080p (أفضل)</option><option value="0.6667">720p (أسرع وأخف)</option></select>
+        </label>
+        <label class="field inline">الإطارات
+          <select id="expFps"><option value="30">30 إطار/ث</option><option value="60">60 إطار/ث</option></select>
+        </label>
+      </div>
+      <p class="note" id="expNote"></p>
+      <div class="row">
+        <button type="button" class="btn hot" id="expStart">ابدأ التصدير</button>
+        <button type="button" class="btn ghost" id="expCancel1">إلغاء</button>
+      </div>
+    </div>
+    <div id="expRun" hidden>
+      <p class="lead">جارٍ تسجيل الفيديو… لا تغلق الصفحة ولا تنتقل لتطبيق آخر.</p>
+      <div class="bar"><i id="expBar"></i></div>
+      <p class="note" id="expProg">0%</p>
+      <button type="button" class="btn ghost" id="expStop">إيقاف</button>
+    </div>
+    <div id="expDone" hidden>
+      <p class="lead" id="expDoneMsg">الفيديو جاهز!</p>
+      <video id="expVideo" controls playsinline></video>
+      <div class="row wrap">
+        <button type="button" class="btn hot" id="expSave">حفظ الفيديو</button>
+        <a class="btn ghost" id="expLink" download hidden>تحميل الملف</a>
+        <button type="button" class="btn ghost" id="expClose">إغلاق</button>
+      </div>
+      <p class="note" id="expSaveNote"></p>
+    </div>
+  </div>
+</div>
+
+<!-- وضع العرض النظيف -->
+<div class="clean-ui" id="cleanUi" hidden>
+  <div class="count" id="countdown"></div>
+  <div class="clean-bar" id="cleanBar">
+    <button type="button" class="round" id="cleanExit" aria-label="خروج"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <button type="button" class="round play" id="cleanPlay" aria-label="تشغيل/إيقاف"><svg viewBox="0 0 24 24" class="i-play"><path d="M8 5l12 7-12 7z"/></svg><svg viewBox="0 0 24 24" class="i-pause"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button>
+    <button type="button" class="round" id="cleanRestart" aria-label="من البداية"><svg viewBox="0 0 24 24"><path d="M5 5v14M19 5L8 12l11 7z"/></svg></button>
+    <span>اضغط على الشاشة لإظهار الأزرار</span>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="js/util.js"></script>
+<script src="js/arabic.js"></script>
+<script src="js/character.js"></script>
+<script src="js/outfits.js"></script>
+<script src="js/parser.js"></script>
+<script src="js/timeline.js"></script>
+<script src="js/animator.js"></script>
+<script src="js/effects.js"></script>
+<script src="js/backgrounds.js"></script>
+<script src="js/captions.js"></script>
+<script src="js/renderer.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/voiceover.js"></script>
+<script src="js/exporter.js"></script>
+<script src="js/demo.js"></script>
+<script src="js/panels.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
