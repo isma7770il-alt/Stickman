@@ -146,3 +146,68 @@ Before writing code:
 During development:
 
 • Write real working code.
+• Never use placeholder buttons, fake progress bars or mock results presented as real features.
+• Keep the code modular: separate the animation engine, user interface, storage, audio and export.
+• The app must run as static files in the browser, with no server and no installation.
+• Bundle all libraries and fonts locally so the app also works offline.
+• Use only original or properly licensed assets: fonts, sounds and music.
+• Show clear Arabic error messages instead of failing silently.
+• Test every feature in a real browser right after building it.
+• Do not break existing features; re-test them after every change.
+• Commit after each completed feature with a clear message.
+
+After each stage:
+
+• Report what was completed and what was tested.
+• Report what failed and any known limitations.
+• Clearly separate finished, partial and not-started features.
+• Describe the next stage before starting it.
+
+11. Technical Limitations (iPad Safari)
+Respect these limits from the start:
+
+• Audio can only start after a user tap, because of Safari's autoplay rules.
+• Check supported recording formats at runtime with MediaRecorder.isTypeSupported(). Never assume a format works.
+• Verify every exported file: it must open, play, and contain audio.
+• Avoid oversized canvases. Render at full export resolution only while exporting.
+• Never hold all video frames in memory. Long videos must be rendered progressively.
+• Safari may delete stored data from websites that are not used for some time. Provide project backup as a downloadable file, plus import, and recommend "Add to Home Screen".
+• Do not use FFmpeg. If a WebAssembly encoder is considered, test its memory use on iPad first.
+• Arabic text drawn on canvas must be tested for correct right-to-left shaping and diacritics.
+• External AI services need the user's own API key. Never put keys in the code or the repository.
+
+12. Development Stages
+Build in this order. Each stage must work and be tested before the next one starts.
+
+Stage 1 — Foundation: app shell, navigation between the 10 sections, Arabic right-to-left interface, IndexedDB storage, saving and opening projects.
+Stage 2 — Character Studio: stickman skeleton with joints, character editor, colors, accessories, facial expressions, reusable character library.
+Stage 3 — Animation Engine: poses, keyframes, smooth interpolation, ready-made actions (walk, run, jump, sit, fall, talk, laugh, cry), camera zoom and pan.
+Stage 4 — Scene Editor and Timeline: scenes with background, characters, duration and transitions; drag-and-edit timeline.
+Stage 5 — Audio and Subtitles: MP3/WAV upload, waveform display, subtitle timing, mouth movement driven by audio volume, caption styling and position.
+Stage 6 — Story-to-Animation: automatic scene splitting from a script, first with built-in rules, then optional AI integration using the user's API key.
+Stage 7 — Preview and Export: real-time preview, 9:16 and 16:9, MP4 or WebM export with embedded audio, frame rate and quality settings.
+Stage 8 — Polish: beginner guide, ready-made templates, performance tuning, long-video stability.
+
+13. Testing Requirements
+• Test in Safari on iPad. If only an emulator was used, say so clearly.
+• Test portrait and landscape orientation.
+• Export a real short video and confirm it plays with sound.
+• Test a project of 10 minutes or more for memory and stability.
+• Test Arabic text: right-to-left layout, diacritics, and mixed Arabic and English numbers.
+• Test saving, closing the browser, and restoring the project.
+
+14. Communication With the User
+• Communicate in simple Arabic. Assume the user is a beginner.
+• Explain decisions briefly and clearly.
+• Never claim a feature works unless it was actually tested.
+• Ask before major decisions: framework choice, external services, or anything paid.
+• Ask one question at a time.
+
+15. Definition of Done
+A feature is complete only when:
+
+• It works in the real application, not only in a preview.
+• It was tested, and the result was reported honestly.
+• Its data is saved and restored correctly.
+• It works with touch on iPad.
+• It does not break any existing feature.
