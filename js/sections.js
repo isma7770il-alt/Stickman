@@ -1,0 +1,142 @@
+// The 10 studio sections from section 9 of PROJECT_INSTRUCTIONS.md.
+// "stage" is the development stage that builds the section.
+
+export const SECTIONS = [
+  {
+    id: 'dashboard',
+    route: '/',
+    title: 'لوحة التحكم',
+    icon: 'home',
+    stage: 1,
+  },
+  {
+    id: 'new',
+    route: '/new',
+    title: 'مشروع جديد',
+    icon: 'plus',
+    stage: 1,
+  },
+  {
+    id: 'characters',
+    route: '/characters',
+    title: 'استوديو الشخصيات',
+    icon: 'character',
+    stage: 2,
+    needsProject: true,
+    summary: 'صمّم شخصيات ستيك مان أصلية بهوية ثابتة لا تتغير بين المشاهد.',
+    features: [
+      'هيكل ستيك مان بمفاصل قابلة للتحريك',
+      'تعابير الوجه والمشاعر',
+      'الألوان والملابس والإكسسوارات',
+      'مكتبة شخصيات تعيد استخدامها في كل المشاهد',
+    ],
+  },
+  {
+    id: 'story',
+    route: '/story',
+    title: 'مولّد القصة',
+    icon: 'story',
+    stage: 6,
+    needsProject: true,
+    summary: 'اكتب القصة أو الصق السيناريو، ويقسّمها الاستوديو إلى مشاهد تلقائيًا.',
+    features: [
+      'كتابة القصة أو لصق السيناريو والحوار',
+      'تقسيم القصة إلى مشاهد تلقائيًا',
+      'توزيع الشخصيات والحركات على المشاهد',
+      'ربط اختياري بخدمة ذكاء اصطناعي بمفتاحك الخاص',
+    ],
+  },
+  {
+    id: 'scenes',
+    route: '/scenes',
+    title: 'محرر المشاهد',
+    icon: 'scenes',
+    stage: 4,
+    needsProject: true,
+    summary: 'رتّب مشاهد الفيديو، وحدد لكل مشهد خلفيته وشخصياته ومدته.',
+    features: [
+      'الخلفية والشخصيات ومواقعها',
+      'الحوار وتعليمات الحركة',
+      'حركة الكاميرا: تقريب وتحريك',
+      'مدة المشهد والانتقال إلى المشهد التالي',
+    ],
+  },
+  {
+    id: 'timeline',
+    route: '/timeline',
+    title: 'الخط الزمني',
+    icon: 'timeline',
+    stage: 4,
+    needsProject: true,
+    summary: 'تحكّم في توقيت كل حركة وكل مشهد على خط زمني واحد.',
+    features: [
+      'عرض المشاهد بالترتيب على خط زمني',
+      'تعديل المدة بالسحب',
+      'إطارات الحركة الرئيسية',
+      'مزامنة الحركة مع الصوت',
+    ],
+  },
+  {
+    id: 'audio',
+    route: '/audio',
+    title: 'استوديو الصوت',
+    icon: 'audio',
+    stage: 5,
+    needsProject: true,
+    summary: 'ارفع التعليق الصوتي وحوارات الشخصيات، واربطها بالمشاهد.',
+    features: [
+      'رفع ملفات MP3 و WAV',
+      'عرض الموجة الصوتية',
+      'تحريك فم الشخصية مع الصوت',
+      'ربط اختياري بخدمات الصوت الخارجية',
+    ],
+  },
+  {
+    id: 'subtitles',
+    route: '/subtitles',
+    title: 'محرر الترجمة',
+    icon: 'subtitles',
+    stage: 5,
+    needsProject: true,
+    summary: 'أضف ترجمة عربية واضحة ومتزامنة مع الصوت.',
+    features: [
+      'كتابة عربية صحيحة من اليمين إلى اليسار',
+      'ضبط توقيت كل سطر',
+      'التحكم في الخط والحجم والموضع',
+      'دعم التشكيل',
+    ],
+  },
+  {
+    id: 'preview',
+    route: '/preview',
+    title: 'معاينة الفيديو',
+    icon: 'preview',
+    stage: 7,
+    needsProject: true,
+    summary: 'شاهد الفيديو كاملًا بالصوت والترجمة قبل التصدير.',
+    features: [
+      'تشغيل الفيديو بالصوت والترجمة',
+      'التنقل بين المشاهد',
+      'معاينة بالمقاس العمودي والأفقي',
+    ],
+  },
+  {
+    id: 'export',
+    route: '/export',
+    title: 'مركز التصدير',
+    icon: 'export',
+    stage: 7,
+    needsProject: true,
+    summary: 'صدّر الفيديو النهائي جاهزًا للنشر.',
+    features: [
+      'عمودي ١٠٨٠×١٩٢٠ وأفقي ١٩٢٠×١٠٨٠',
+      'MP4 إذا كان المتصفح يدعمه، و WebM بديلًا',
+      'الصوت مدمج داخل الفيديو',
+      'اختيار معدل الإطارات والجودة',
+    ],
+  },
+];
+
+export function findSection(path) {
+  return SECTIONS.find((section) => section.route === path) ?? null;
+}

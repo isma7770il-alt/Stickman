@@ -9,8 +9,32 @@ The full requirements are in `PROJECT_INSTRUCTIONS.md`. Read it before
 any development work and follow it.
 
 ## Current status
-- No application code yet.
-- Next: Stage 1 (Foundation), section 12 of `PROJECT_INSTRUCTIONS.md`.
+- Stage 1 (Foundation) is complete: Arabic RTL shell, navigation between
+  the 10 sections, projects saved in IndexedDB (create, open, edit,
+  duplicate, delete), backup download and import.
+- Next: Stage 2 (Character Studio), section 12 of `PROJECT_INSTRUCTIONS.md`.
+- When a stage is finished, update `COMPLETED_STAGE` in `js/config.js`,
+  this section, and the stage table in `README.md`.
+
+## Code structure
+Plain HTML, CSS and JavaScript ES modules. No build step, no dependencies.
+- `index.html`: app shell. Entry script: `js/app.js` (boot, routing, menu).
+- `js/config.js`: version, locale (Arabic-Indic digits), stage list.
+- `js/sections.js`: the 10 sections, their routes and planned features.
+- `js/storage/`: `db.js` (IndexedDB wrapper), `projects.js` (project
+  schema, validation, backups), `persistence.js` (storage status).
+- `js/ui/`: `dom.js` (`h()` element builder: never use innerHTML with
+  user data), dialogs, toasts, icons, formatting, shared components.
+- `js/views/`: one module per page.
+- Project data has `schemaVersion`. When the structure changes, bump
+  `SCHEMA_VERSION` and upgrade old data in `normalizeProject()`.
+- All user-facing text is Arabic. Code and comments are English.
+
+## Testing
+- `tests/stage1.test.js`: Playwright end-to-end test with iPad sizes.
+  How to run it is in the file header. Run it after every change.
+- Playwright here uses Chromium, not Safari. Say so when reporting, and
+  ask the user to confirm on a real iPad.
 
 ## Repository layout
 - `PROJECT_INSTRUCTIONS.md`: master requirements for the app.
