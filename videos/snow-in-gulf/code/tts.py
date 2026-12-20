@@ -8,12 +8,14 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 API = 'https://api.elevenlabs.io/v1'
 VOICE_NAME = sys.argv[sys.argv.index('--voice-name') + 1] if '--voice-name' in sys.argv else 'صوت ستيك مان'
-MODEL = 'eleven_multilingual_v2'
+MODEL = 'eleven_v4'
+# Said before every line but not spoken: Gulf accent, talking casually like to a friend.
+STYLE = '[strong Gulf Arabic accent] [casually] '
 SETTINGS = {'stability': 0.5, 'similarity_boost': 0.75}      # the voice's saved settings
 MP3_DIR = os.path.join(ROOT, '05-voiceover', 'audio')
 WAV_DIR = os.path.join(ROOT, 'output', 'voice')
 # Shortest length each scene needs for its animation, in seconds.
-MIN_SCENE = [4.5, 4.5, 5.2, 7.2, 7.5, 5.5, 7.2, 5.5, 9.0, 6.0]
+MIN_SCENE = [4.5, 4.5, 5.2, 7.2, 7.5, 5.5, 7.2, 3.9, 9.0, 6.0]
 LEAD, TAIL = 0.25, 0.45                                         # silence before and after each line
 
 def call(args, out=None):
@@ -41,8 +43,7 @@ def main():
     voice = find_voice()
     for i, text in enumerate(lines):
         mp3 = os.path.join(MP3_DIR, f'scene-{i + 1:02d}.mp3')
-        body = {'text': text.strip(), 'model_id': MODEL, 'voice_settings': SETTINGS,
-                'previous_text': lines[i - 1] if i else None, 'next_text': lines[i + 1] if i + 1 < len(lines) else None}
+        body = {'text': STYLE + text.strip(), 'model_id': MODEL, 'voice_settings': SETTINGS}
         code, _ = call(['-X', 'POST', f'{API}/text-to-speech/{voice}?output_format=mp3_44100_128',
                         '-H', 'Content-Type: application/json', '--data-binary', json.dumps(body, ensure_ascii=False)], out=mp3)
         if code != '200': sys.exit(f'scene {i + 1}: request failed with {code}: {open(mp3, errors="ignore").read()[:300]}')

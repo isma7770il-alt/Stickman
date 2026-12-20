@@ -18,23 +18,44 @@ const lids = () => [-30, 30].map((x) => `<path d="M${x - 12} 15 L${x + 12} 15 L$
 const blush = (c = C.BLUSH) => `<ellipse cx="-54" cy="42" rx="11" ry="6.5" fill="${c}"/><ellipse cx="54" cy="42" rx="11" ry="6.5" fill="${c}"/>`;
 const drop = (x, y, s = 1) => g(`translate(${x} ${y}) scale(${s})`, `<path d="M0 -14 Q-8 2 0 8 Q8 2 0 -14 Z" fill="${C.TEAR}" ${S} stroke-width="3.5"/>`);
 
-const FACES = {
-  confident: blush() + line('M-46 -6 Q-30 -12 -14 -7 M14 -10 Q30 -22 46 -12') + eyes() + line('M-20 50 Q4 66 26 44'),
-  laughing: blush() + line('M-46 -12 Q-30 -20 -14 -12 M14 -12 Q30 -20 46 -12') + line('M-42 22 Q-30 4 -18 22 M18 22 Q30 4 42 22', 7) +
+// Each face is [top, mouth, after]: the mouth is kept apart so it can move while Stiko talks.
+const FACE_PARTS = {
+  confident: [blush() + line('M-46 -6 Q-30 -12 -14 -7 M14 -10 Q30 -22 46 -12') + eyes(), line('M-20 50 Q4 66 26 44')],
+  laughing: [blush() + line('M-46 -12 Q-30 -20 -14 -12 M14 -12 Q30 -20 46 -12') + line('M-42 22 Q-30 4 -18 22 M18 22 Q30 4 42 22', 7),
     `<path d="M-30 40 Q0 44 30 40 Q28 84 0 84 Q-28 84 -30 40 Z" fill="${C.INK}" ${S} stroke-width="6"/>` +
-    `<path d="M-14 76 Q0 64 14 76 Q8 82 0 82 Q-8 82 -14 76 Z" fill="#FF7A7A"/><path d="M-24 44 L24 44 L22 52 L-22 52 Z" fill="#fff"/>`,
-  surprised: blush() + line('M-48 -12 Q-30 -26 -12 -14 M12 -14 Q30 -26 48 -12') + eyes({ k: 1.15, dy: 2 }) + `<ellipse cx="0" cy="60" rx="12" ry="15" fill="${C.INK}"/>`,
-  crossEyed: blush() + line('M-48 -12 Q-30 -26 -12 -14 M12 -14 Q30 -26 48 -12') + eye(-30, { dx: 6, dy: 5 }) + eye(30, { dx: -6, dy: 5 }) + `<ellipse cx="0" cy="62" rx="8" ry="10" fill="${C.INK}"/>`,
-  hot: blush('#FF9A87') + line('M-46 -4 Q-30 -10 -14 -8 M14 -8 Q30 -10 46 -4') + eyes({ dy: 2 }) + lids() +
-    `<ellipse cx="0" cy="58" rx="17" ry="11" fill="${C.INK}"/><path d="M-9 62 Q0 74 9 62 Z" fill="#FF7A7A"/>` + drop(76, -8) + drop(-72, 6, 0.8),
-  deadpan: blush() + line('M-46 -4 L-14 -4 M14 -4 L46 -4') + eyes({ dy: 2 }) + lids() + line('M-16 56 L16 56'),
-  proud: blush() + line('M-46 -10 Q-30 -18 -14 -10 M14 -10 Q30 -18 46 -10') + line('M-42 20 Q-30 4 -18 20 M18 20 Q30 4 42 20', 7) + line('M-24 44 Q0 70 24 44'),
-  sad: blush() + line('M-46 -2 Q-32 -4 -16 -14 M16 -14 Q32 -4 46 -2') + eyes({ dy: 3 }) + line('M-18 62 Q0 46 18 62') + drop(-38, 44, 0.9),
-  worried: blush() + line('M-46 -2 Q-32 -4 -16 -14 M16 -14 Q32 -4 46 -2') + eyes({ k: 0.75, dy: 2 }) + line('M-24 58 Q-16 50 -8 58 Q0 66 8 58 Q16 50 24 58'),
-  chatter: blush() + line('M-46 -2 Q-32 -4 -16 -14 M16 -14 Q32 -4 46 -2') + eyes({ k: 0.85, dy: 2 }) +
-    `<path d="M-22 48 L22 48 L20 64 L-20 64 Z" fill="#fff" ${S} stroke-width="5.5"/>` + line('M-21 56 L21 56 M-7 48 L-7 64 M7 48 L7 64', 3.5),
-  blink: blush() + line('M-46 -6 Q-30 -12 -14 -7 M14 -7 Q30 -12 46 -6') + line('M-42 18 Q-30 24 -18 18 M18 18 Q30 24 42 18', 7) + line('M-20 50 Q4 66 26 44'),
-  wink: blush() + line('M-46 -4 Q-30 -10 -14 -6 M14 -12 Q30 -24 46 -14') + line('M-42 18 Q-30 8 -18 18', 7) + eye(30) + line('M-22 46 Q4 72 30 42'),
+    `<path d="M-14 76 Q0 64 14 76 Q8 82 0 82 Q-8 82 -14 76 Z" fill="#FF7A7A"/><path d="M-24 44 L24 44 L22 52 L-22 52 Z" fill="#fff"/>`],
+  surprised: [blush() + line('M-48 -12 Q-30 -26 -12 -14 M12 -14 Q30 -26 48 -12') + eyes({ k: 1.15, dy: 2 }), `<ellipse cx="0" cy="60" rx="12" ry="15" fill="${C.INK}"/>`],
+  crossEyed: [blush() + line('M-48 -12 Q-30 -26 -12 -14 M12 -14 Q30 -26 48 -12') + eye(-30, { dx: 6, dy: 5 }) + eye(30, { dx: -6, dy: 5 }), `<ellipse cx="0" cy="62" rx="8" ry="10" fill="${C.INK}"/>`],
+  hot: [blush('#FF9A87') + line('M-46 -4 Q-30 -10 -14 -8 M14 -8 Q30 -10 46 -4') + eyes({ dy: 2 }) + lids(),
+    `<ellipse cx="0" cy="58" rx="17" ry="11" fill="${C.INK}"/><path d="M-9 62 Q0 74 9 62 Z" fill="#FF7A7A"/>`, drop(76, -8) + drop(-72, 6, 0.8)],
+  deadpan: [blush() + line('M-46 -4 L-14 -4 M14 -4 L46 -4') + eyes({ dy: 2 }) + lids(), line('M-16 56 L16 56')],
+  proud: [blush() + line('M-46 -10 Q-30 -18 -14 -10 M14 -10 Q30 -18 46 -10') + line('M-42 20 Q-30 4 -18 20 M18 20 Q30 4 42 20', 7), line('M-24 44 Q0 70 24 44')],
+  sad: [blush() + line('M-46 -2 Q-32 -4 -16 -14 M16 -14 Q32 -4 46 -2') + eyes({ dy: 3 }), line('M-18 62 Q0 46 18 62'), drop(-38, 44, 0.9)],
+  worried: [blush() + line('M-46 -2 Q-32 -4 -16 -14 M16 -14 Q32 -4 46 -2') + eyes({ k: 0.75, dy: 2 }), line('M-24 58 Q-16 50 -8 58 Q0 66 8 58 Q16 50 24 58')],
+  chatter: [blush() + line('M-46 -2 Q-32 -4 -16 -14 M16 -14 Q32 -4 46 -2') + eyes({ k: 0.85, dy: 2 }),
+    `<path d="M-22 48 L22 48 L20 64 L-20 64 Z" fill="#fff" ${S} stroke-width="5.5"/>` + line('M-21 56 L21 56 M-7 48 L-7 64 M7 48 L7 64', 3.5)],
+  blink: [blush() + line('M-46 -6 Q-30 -12 -14 -7 M14 -7 Q30 -12 46 -6') + line('M-42 18 Q-30 24 -18 18 M18 18 Q30 24 42 18', 7), line('M-20 50 Q4 66 26 44')],
+  wink: [blush() + line('M-46 -4 Q-30 -10 -14 -6 M14 -12 Q30 -24 46 -14') + line('M-42 18 Q-30 8 -18 18', 7) + eye(30), line('M-22 46 Q4 72 30 42')],
+};
+const FACES = Object.fromEntries(Object.entries(FACE_PARTS).map(([k, [top, mouth, after = '']]) => [k, top + mouth + after]));
+
+// ---------- talking ----------
+// While Stiko speaks, the renderer sets how open his mouth is: 0 closed, 0.5 half, 1 wide.
+let TALK = 0;
+const setTalk = (v) => { TALK = v; };
+const MOOD = { confident: 'smile', laughing: 'smile', proud: 'smile', blink: 'smile', wink: 'smile', sad: 'sad', worried: 'sad' };
+function talkingMouth(face, open) {
+  const mood = MOOD[face] || 'plain', w = 18 + 8 * open, h = 10 + 16 * open;
+  const top = mood === 'sad' ? 54 : 48, bottom = top + h + (mood === 'smile' ? 4 : 0);
+  const lip = mood === 'smile' ? top + 6 : mood === 'sad' ? top - 10 : top - 3;
+  let s = `<path d="M${-w} ${top} Q0 ${lip} ${w} ${top} Q${w * 0.9} ${bottom} 0 ${bottom} Q${-w * 0.9} ${bottom} ${-w} ${top} Z" fill="${C.INK}" ${S} stroke-width="5" stroke-linejoin="round"/>`;
+  if (open > 0.6) s += `<path d="M-11 ${bottom - 5} Q0 ${bottom - 15} 11 ${bottom - 5} Q6 ${bottom - 2} 0 ${bottom - 2} Q-6 ${bottom - 2} -11 ${bottom - 5} Z" fill="#FF7A7A"/>`;
+  return s;
+}
+const faceNow = (face) => {
+  if (TALK < 0.2 || !FACE_PARTS[face]) return FACES[face];
+  const [top, , after = ''] = FACE_PARTS[face];
+  return top + talkingMouth(face, TALK) + after;
 };
 
 // ---------- Stiko ----------
@@ -104,7 +125,7 @@ function puffyTorso() {
 function head(face, capRot = 0) {
   return `<circle cx="0" cy="0" r="88" fill="#fff" ${S} stroke-width="8"/>
   <path d="M-85 -36 Q-88 -18 -80 -2 Q-76 -14 -74 -36 Z M85 -36 Q88 -18 80 -2 Q76 -14 74 -36 Z" fill="${C.INK}"/>
-  ${FACES[face]}<g transform="rotate(${capRot} 0 -30)">
+  ${faceNow(face)}<g transform="rotate(${capRot} 0 -30)">
   <path d="M-86 -38 C-88 -130 88 -130 86 -38 Q0 -22 -86 -38 Z" fill="${C.ORANGE}" ${S} stroke-width="8"/>
   <path d="M0 -104 L0 -31 M-46 -88 Q-36 -64 -38 -35 M46 -88 Q36 -64 38 -35" fill="none" stroke="${C.ORANGE_DARK}" stroke-width="4" stroke-linecap="round"/>
   <path d="M-12 -31 C-60 -46 -132 -50 -166 -32 C-158 -16 -104 -12 -46 -20 C-30 -22 -18 -26 -12 -31 Z" fill="${C.ORANGE_DARK}" ${S} stroke-width="7"/>
@@ -148,4 +169,4 @@ const mix2 = (u, v, p) => [u[0] + (v[0] - u[0]) * p, u[1] + (v[1] - u[1]) * p];
 const lerpArm = (a, b, p) => ({ ...(p < 0.5 ? a : b), s: mix2(a.s, b.s, p), c: mix2(a.c, b.c, p), h: mix2(a.h, b.h, p) });
 const lerpPose = (pa, pb, p) => ({ R: lerpArm(POSES[pa].R, POSES[pb].R, p), L: lerpArm(POSES[pa].L, POSES[pb].L, p) });
 
-module.exports = { C, S, line, g, FACES, POSES, lerpPose, stiko, extra, drop, hand, head, legs, arm, sleeve };
+module.exports = { C, S, line, g, FACES, setTalk, POSES, lerpPose, stiko, extra, drop, hand, head, legs, arm, sleeve };

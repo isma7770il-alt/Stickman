@@ -6,44 +6,7 @@ const B = require('./bg');
 const { person } = require('./people');
 const { camel } = require('./camel');
 
-// ---------- timing helpers ----------
-const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
-const seg = (t, a, b) => clamp((t - a) / (b - a));
-const lerp = (a, b, p) => a + (b - a) * p;
-const E = {
-  inOut: (p) => (p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2),
-  out: (p) => 1 - Math.pow(1 - p, 3),
-  in: (p) => p * p * p,
-  back: (p) => 1 + 2.70158 * Math.pow(p - 1, 3) + 1.70158 * Math.pow(p - 1, 2),
-};
-const wave = (t, f, a, ph = 0) => a * Math.sin(2 * Math.PI * (f * t + ph));
-const bounce = (t, f, a, ph = 0) => -a * Math.abs(Math.sin(Math.PI * (f * t + ph)));
-
-// ---------- drawing helpers ----------
-const at = (x, y, s, body) => g(`translate(${x} ${y}) scale(${s})`, body);
-const scaleAt = (x, y, sx, sy, body) => g(`translate(${x} ${y}) scale(${sx} ${sy}) translate(${-x} ${-y})`, body);
-const rotAt = (deg, x, y, body) => g(`rotate(${deg} ${x} ${y})`, body);
-const fade = (o, body) => `<g opacity="${clamp(o)}">${body}</g>`;
-const stikoOn = (x, groundY, s, o) => at(x, groundY - 362 * s, s, stiko(o));
-const personOn = (x, groundY, s, type, face, pose) => at(x, groundY - 362 * s, s, person(type, face, pose));
-const shadow = (x, y, rx) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${rx * 0.14}" fill="#000" fill-opacity="0.14"/>`;
-const shiverMark = (x, y, s = 1) => at(x, y, s, line('M-20 0 L-8 14 L-20 28 L-8 42 M20 0 L8 14 L20 28 L8 42', 6));
-const blinkOn = (t) => Math.floor(t * 5) % 2 === 0;
-// Camera: show the world point (cx, cy) at the frame center, zoomed by k.
-const cam = (k, cx, cy, body) => g(`translate(540 960) scale(${k}) translate(${-cx} ${-cy})`, body);
-
-// Seeded random numbers so every frame agrees on the flakes.
-const rng = (seed) => () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
-function snow(t, n = 22, seed = 7, big = 1) {
-  const r = rng(seed);
-  let s = '';
-  for (let i = 0; i < n; i++) {
-    const x0 = r() * 1080, y0 = r() * 2120, sp = 90 + r() * 110, sc = (0.45 + r() * 0.6) * big, rot = r() * 60, ph = r();
-    const y = ((y0 + sp * t) % 2120) - 100;
-    s += P.flake(x0 + wave(t, 0.25, 26, ph), y, sc, rot + t * 35);
-  }
-  return s;
-}
+const { clamp, seg, lerp, E, wave, bounce, at, scaleAt, rotAt, fade, stikoOn, personOn, shadow, shiverMark, blinkOn, cam, rng, snow } = require('./anim-kit');
 
 // ---------- static backgrounds, built once ----------
 const BG = {
@@ -65,7 +28,7 @@ const BG = {
 const SCENES = {
   // Hot street. Stiko fans himself until a snowflake lands on his nose.
   1: (t, d) => {
-    const hit = Math.max(2.6, d - 1.9), fanning = t < hit;
+    const hit = Math.max(2.6, d - 1.1), fanning = t < hit;
     const k = 1 + 0.06 * seg(t, 0, hit) + 0.08 * E.out(seg(t, hit, hit + 0.25));
     const q = (k - 1) / 0.14;
     const f = Math.sin(2 * Math.PI * 3 * t);
@@ -114,7 +77,7 @@ const SCENES = {
 
   // Summer clothes fly out of the wardrobe, then POOF: Stiko wears them all.
   4: (t, d) => {
-    const pop = Math.max(4.6, 0.58 * d);
+    const pop = Math.max(4.6, 0.72 * d);
     const items = [
       (x, y, r) => P.shorts(x, y, 0.8, r, '#5BB8FF'), (x, y, r) => P.tshirt(x, y, 0.8, r, C.SUN), (x, y, r) => P.flipflop(x, y, 0.7, r),
       (x, y, r) => P.tshirt(x, y, 0.75, r, '#3FB27F'), (x, y, r) => P.flipflop(x, y, 0.7, r), (x, y, r) => P.shorts(x, y, 0.75, r, C.RED),
@@ -183,8 +146,8 @@ const SCENES = {
       spray += `<circle cx="${x + 360 + a * 120 + i * 8}" cy="${1320 - 140 * a + 160 * a * a}" r="${7 - a * 4}" fill="#fff" stroke="${C.INK}" stroke-width="3" opacity="${1 - a}"/>`;
     }
     let q = '';
-    const qp = seg(t, 6.4, 6.8);
-    if (qp > 0) q = at(940, 400, E.back(qp), `<circle r="46" fill="#fff" stroke="${C.INK}" stroke-width="7"/><text y="22" text-anchor="middle" font-family="Cairo" font-weight="900" font-size="66" fill="${C.INK}">?</text>`);
+    const qp = seg(t, 6.75, 7.15);
+    if (qp > 0) q = at(790, 560, E.back(qp), `<circle r="46" fill="#fff" stroke="${C.INK}" stroke-width="7"/><text y="22" text-anchor="middle" font-family="Cairo" font-weight="900" font-size="66" fill="${C.INK}">?</text>`);
     const cx = clamp(540 + (x - 450) * 0.25, 520, 560);
     return cam(1.04, cx, 960,
       BG[7] + rotAt(rot, x, 1330, camel(x, 1330, 1.15)) + spray + q +
@@ -212,10 +175,10 @@ const SCENES = {
   // The sun returns, the snowman melts into a puddle; Stiko picks up the ghutra.
   9: (t, d) => {
     const sp = E.out(seg(t, 0, 2));
-    const m = E.inOut(seg(t, 0.09 * d, 0.46 * d));
-    const pick = 0.5 * d;
+    const m = E.inOut(seg(t, 0.22 * d, 0.5 * d));
+    const pick = 0.66 * d;
     let snowman = '';
-    if (t < 0.47 * d) snowman = fade(1 - seg(t, 0.41 * d, 0.46 * d), scaleAt(290, 1705, 1 + 0.4 * m, 1 - 0.95 * m, P.snowman(290, 1705, 1.1)));
+    if (t < 0.53 * d) snowman = fade(1 - seg(t, 0.47 * d, 0.52 * d), scaleAt(290, 1705, 1 + 0.4 * m, 1 - 0.95 * m, P.snowman(290, 1705, 1.1)));
     let drips = '';
     if (m > 0 && m < 1) for (let i = 0; i < 4; i++) { const a = (t * 1.3 + i / 4) % 1; drips += drop(220 + i * 45, 1500 + a * 180 - (1 - m) * 200, 0.9); }
     const dip = 16 * Math.sin(Math.PI * seg(t, pick - 0.3, pick + 0.3));

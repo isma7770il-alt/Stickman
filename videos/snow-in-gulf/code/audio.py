@@ -1,4 +1,4 @@
-# Synthesizes the sound effects and a light background tune, then mixes them on the
+# Synthesizes the sound effects (no music: the channel owner wants none) and mixes them on the
 # video timeline (and the narration, when timeline.json lists voice clips).
 # Everything is generated here, so there is no third-party audio and no copyright issue.
 # Usage: python3 -I audio.py out.wav
@@ -27,11 +27,6 @@ def noise(dur): return rng.uniform(-1, 1, int(dur * SR))
 def sweep(f0, f1, dur, shape=np.sin):
     t = tt(dur); f = np.linspace(f0, f1, len(t)); return shape(2 * np.pi * np.cumsum(f) / SR)
 def saw(ph): return 2 * ((ph / (2 * np.pi)) % 1) - 1
-def pluck(freq, dur=0.6, bright=0.5):
-    n = int(dur * SR); p = max(2, int(SR / freq)); buf = rng.uniform(-1, 1, p) * bright; out = np.zeros(n)
-    for i in range(n):
-        out[i] = buf[i % p]; buf[i % p] = 0.996 * 0.5 * (buf[i % p] + buf[(i + 1) % p])
-    return out * env(n, 0.002, 0.05)
 def note(n): return 440 * 2 ** ((n - 69) / 12)
 
 # ---------- sound effects ----------
@@ -68,11 +63,6 @@ def chatter(dur=1.2):
     return out * 0.8
 def wind(dur):
     t = tt(dur); x = lowpass(noise(dur), 700) * (0.6 + 0.4 * np.sin(2 * np.pi * 0.23 * t)); return x * env(len(t), 0.4, 0.4) * 1.3
-def chord(notes, gap=0.0, dur=1.2):
-    out = np.zeros(int((dur + gap * len(notes)) * SR))
-    for i, n in enumerate(notes):
-        p = pluck(note(n), dur, 0.6); s = int(i * gap * SR); out[s:s + len(p)] += p
-    return out * 0.5
 def slide_whistle():
     t = tt(1.1); f = 600 + 800 * np.sin(np.pi * t / 1.1) + 14 * np.sin(2 * np.pi * 6 * t)
     return np.sin(2 * np.pi * np.cumsum(f) / SR) * env(len(t), 0.03, 0.15) * 0.4
@@ -99,56 +89,49 @@ def sad_trombone():
 
 # Cues per scene: (scene, local seconds, sound, gain).
 d = D
-HIT = max(2.6, d[0] - 1.9)           # the snowflake lands (scene 1)
-POP = max(4.6, 0.58 * d[3])           # Stiko puffs up (scene 4)
+HIT = max(2.6, d[0] - 1.1)           # the snowflake lands (scene 1)
+POP = max(4.6, 0.72 * d[3])           # Stiko puffs up (scene 4)
 CUES = [
     (1, 0.0, cricket(HIT), 1), (1, HIT, ding(), 1),
     (2, 0.4, horn(), 1), (2, 1.0, shutter(), 1), (2, 1.7, horn(360), 0.8), (2, 2.6, shutter(), 1), (2, 4.2, shutter(), 1),
-    (2, 5.6, shutter(), 1), (2, d[1] - 1.0, whoosh(0.9), 1),
-    *[(3, 0.6 + 0.42 * i, notif(i % 3 * 2), 1) for i in range(9)], (3, d[2] - 0.4, whoosh(0.45), 1),
+    (2, 5.6, shutter(), 1),
+    *[(3, 0.6 + 0.42 * i, notif(i % 3 * 2), 1) for i in range(9)],
     (4, 0.3, knock(), 1), *[(4, 0.5 + 0.5 * i, whoosh(0.3), 0.45) for i in range(8)], (4, POP - 0.05, pop(), 1),
     (5, 0.0, wind(d[4]), 0.8), (5, 1.0, chatter(), 1), (5, 4.0, chatter(), 1), (5, 7.0, chatter(0.9), 1),
-    (6, 0.4, chord([72, 76, 79, 84], 0.12), 1), (6, 4.5, chord([72, 76, 79, 84], 0.0, 1.6), 1),
-    (7, 0.3, slide_whistle(), 1), (7, 2.8, slide_whistle(), 0.8), (7, 6.0, groan(), 1), (7, 6.4, boing(), 1),
+    (7, 0.3, slide_whistle(), 1), (7, 2.8, slide_whistle(), 0.8), (7, 6.0, groan(), 1), (7, 6.75, boing(), 1),
     (8, 0.0, hum(d[7]), 0.5), (8, d[7] - 1.15, thump(), 1),
-    (9, 0.09 * d[8], sizzle(0.37 * d[8]), 1), (9, 0.48 * d[8], sad_trombone(), 1),
-    (10, d[9] - 2.6, chord([67, 72, 76, 79, 84], 0.1, 2.0), 1),
+    (9, 0.22 * d[8], sizzle(0.28 * d[8]), 1), (9, 0.7 * d[8], sad_trombone(), 1),
+    # Snow wipe at every scene change.
+    *[(k, -0.4, whoosh(0.8), 0.7) for k in range(2, 11)],
 ]
 
-# ---------- background tune: plucked C-G-Am-F, quiet ----------
-def tune(total):
-    bpm = 112; beat = 60 / bpm; out = np.zeros(int((total + 2) * SR))
-    prog = [[60, 64, 67], [55, 59, 62], [57, 60, 64], [53, 57, 60]]
-    pattern = [0, 1, 2, 1, 0, 2, 1, 2]
-    t = 0.0; bar = 0
-    while t < total:
-        ch = prog[bar % 4]
-        b = pluck(note(ch[0] - 12), 1.6, 0.8) * 0.9; s = int(t * SR); out[s:s + len(b)] += b[:len(out) - s]
-        for k, idx in enumerate(pattern):
-            p = pluck(note(ch[idx] + 12), 0.5, 0.45) * 0.55; s = int((t + k * beat / 2) * SR); out[s:s + len(p)] += p[:len(out) - s]
-        t += 4 * beat; bar += 1
-    return out[:int(total * SR)]
-
-def music_gain(T):
-    # Silent in scenes 8 and 9 (the joke and the sad moment), back for the ending.
-    g = np.full(len(T), 1.0)
-    a, b = START[7], START[9]
-    g = np.where((T > a - 0.4) & (T < b), np.clip(np.maximum((a - T) / 0.4, (T - b + 0.6) / 0.6), 0, 1), g)
-    return g
+def duck(voice, depth=0.65):
+    # The effects drop to about a third while Stiko talks, so his words stay clear.
+    hop = SR // 100; frames = len(voice) // hop + 1
+    pad = np.zeros(frames * hop); pad[:len(voice)] = voice
+    talk = (np.sqrt((pad.reshape(frames, hop) ** 2).mean(1)) > 0.01).astype(float)
+    k = 15; talk = np.convolve(talk, np.ones(k) / k, 'same')            # about 0.15 s fades
+    return np.repeat(1 - depth * np.clip(talk * 2, 0, 1), hop)[:len(voice)]
 
 def mix(out_path):
     n = int(TOTAL * SR); master = np.zeros(n)
     for scene, t0, snd, gain in CUES:
         s = int((START[scene - 1] + t0) * SR); e = min(n, s + len(snd)); master[s:e] += snd[:e - s] * gain * 0.42
-    T = np.arange(n) / SR
-    master += tune(TOTAL) * music_gain(T) * 0.10
+    voice = np.zeros(n)
     for clip in TL.get('voice', []):
-        v = read_wav(os.path.join(HERE, clip['file'])); s = int(clip['at'] * SR); e = min(n, s + len(v)); master[s:e] += v[:e - s] * 0.92
+        v = level(read_wav(os.path.join(HERE, clip['file']))); s = int(clip['at'] * SR); e = min(n, s + len(v)); voice[s:e] += v[:e - s] * 0.92
+    master *= duck(voice)
+    master += voice
     master *= env(n, 0.01, 0.6)
     peak = np.max(np.abs(master)); master = master / max(peak, 1e-9) * 0.89 if peak > 0.89 else master
     pcm = (np.clip(master, -1, 1) * 32767).astype('<i2')
     with wave.open(out_path, 'wb') as w:
         w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes(np.repeat(pcm, 2).tobytes())
+
+def level(v, db=-18.0):
+    # Every voice clip gets the same loudness, so no line sounds quieter than the rest.
+    rms = np.sqrt(np.mean(v ** 2))
+    return v * (10 ** (db / 20) / rms) if rms > 0 else v
 
 def read_wav(p):
     with wave.open(p) as w:

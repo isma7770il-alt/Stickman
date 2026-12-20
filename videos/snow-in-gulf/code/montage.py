@@ -1,8 +1,11 @@
-# Usage: python3 montage.py out.png img1 img2 ...  (5 per row, scaled to 270x480)
+# Usage: python3 montage.py out.png img1 img2 ...
+# Tall frames: 5 per row at 270x480. Wide frames: 3 per row at 480x270.
 import sys
 from PIL import Image, ImageDraw
 out, files = sys.argv[1], sys.argv[2:]
-cols = 5; w, h = 270, 480; rows = (len(files) + cols - 1) // cols
+wide = Image.open(files[0]).width > Image.open(files[0]).height
+cols, w, h = (3, 480, 270) if wide else (5, 270, 480)
+rows = (len(files) + cols - 1) // cols
 sheet = Image.new('RGB', (cols * (w + 8) + 8, rows * (h + 8) + 8), '#F5F3EE')
 d = ImageDraw.Draw(sheet)
 for i, f in enumerate(files):
