@@ -1265,6 +1265,18 @@ fieldset .field-hint {
   }
 
   .current-panel {
+    gap: 24px;
+  }
+
+  .current-thumb {
+    min-width: 0;
+    padding: 14px;
+  }
+}
+
+/* Only small screens stack the project picture above its details. */
+@media (max-width: 640px) {
+  .current-panel {
     grid-template-columns: minmax(0, 1fr);
     gap: 20px;
   }
