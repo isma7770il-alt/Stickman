@@ -139,7 +139,8 @@ export function renderDashboard(container) {
           h(
             'dl',
             { class: 'facts' },
-            fact('المقاس', `${formatTitle(format)} · ${formatSize(format)}`),
+            fact('المقاس', formatTitle(format)),
+            fact('الدقة', formatSize(format)),
             fact('معدل الإطارات', `${formatInt(project.fps)} إطارًا في الثانية`),
             fact('تاريخ الإنشاء', formatDateTime(project.createdAt)),
             fact('آخر تعديل', formatRelative(project.updatedAt)),

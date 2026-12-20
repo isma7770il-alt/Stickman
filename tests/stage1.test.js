@@ -39,6 +39,13 @@ async function smallTargets(page) {
   );
 }
 
+async function factValue(page, label) {
+  return page.evaluate((l) => {
+    const fact = [...document.querySelectorAll('.current-panel .fact')].find((f) => f.querySelector('dt').textContent === l);
+    return fact?.querySelector('dd').textContent ?? null;
+  }, label);
+}
+
 async function noHorizontalOverflow(page) {
   return page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
 }
@@ -119,7 +126,7 @@ async function openMenuFor(page, name) {
 
   check('After creating: open project shown on dashboard', (await page.textContent('#current-title')) === 'مغامرة سالم في السوق');
   check('Top bar shows the open project', (await page.textContent('.project-chip .chip-text')) === 'مغامرة سالم في السوق');
-  check('Horizontal format and size saved', (await page.textContent('.current-panel .facts')).includes('أفقي ١٦:٩ · ١٩٢٠×١٠٨٠'));
+  check('Horizontal format and size saved', (await factValue(page, 'المقاس')) === 'أفقي ١٦:٩' && (await factValue(page, 'الدقة')) === '١٩٢٠×١٠٨٠');
   check('Frame rate default is 30', (await page.textContent('.current-panel .facts')).includes('٣٠ إطارًا في الثانية'));
   check('One project card', (await page.$$('.project-card')).length === 1);
   check('Success message shown', (await page.textContent('#toasts')).includes('تم إنشاء مشروع'));
@@ -177,7 +184,7 @@ async function openMenuFor(page, name) {
   await page.waitForFunction(() => !document.querySelector('dialog[open]'));
   await page.waitForFunction(() => document.querySelector('#current-title')?.textContent === 'مغامرة سالم في السوق الكبير');
   check('Edit saved the new name', true);
-  check('Edit saved the new format', (await page.textContent('.current-panel .facts')).includes('عمودي ٩:١٦ · ١٠٨٠×١٩٢٠'));
+  check('Edit saved the new format', (await factValue(page, 'المقاس')) === 'عمودي ٩:١٦' && (await factValue(page, 'الدقة')) === '١٠٨٠×١٩٢٠');
   check('Top bar updated after edit', (await page.textContent('.project-chip .chip-text')) === 'مغامرة سالم في السوق الكبير');
 
   // ---- Cancel edit changes nothing ----
@@ -309,6 +316,11 @@ async function openMenuFor(page, name) {
       await p.fill('#new-project-name', 'قصة الجمل الذكي');
       await p.click('form button[type="submit"]');
       await p.waitForSelector('.current-panel');
+      check(`${label}: project picture sits beside its details`, await p.evaluate(() => {
+        const thumb = document.querySelector('.current-thumb').getBoundingClientRect();
+        const info = document.querySelector('.current-info').getBoundingClientRect();
+        return Math.abs(thumb.top - info.top) < info.height && thumb.left > info.left;
+      }));
       await p.waitForTimeout(500);
       await p.waitForTimeout(300); await p.screenshot({ path: `${OUT}/09-portrait-dashboard.png`, fullPage: true });
     }
