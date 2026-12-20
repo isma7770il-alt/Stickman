@@ -1,0 +1,17 @@
+# ملفات النظام (ماك / آيباد / ويندوز)
+.DS_Store
+Thumbs.db
+
+# مفاتيح API والأسرار
+.env
+.env.*
+
+# إعدادات Claude الشخصية
+.claude/settings.local.json
+
+# المكتبات وسجلات الأخطاء
+node_modules/
+*.log
+
+# فيديوهات التجربة المصدّرة (ملفات كبيرة)
+exports/
