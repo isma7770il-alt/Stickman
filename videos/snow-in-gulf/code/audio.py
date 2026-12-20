@@ -99,17 +99,19 @@ def sad_trombone():
 
 # Cues per scene: (scene, local seconds, sound, gain).
 d = D
+HIT = max(2.6, d[0] - 1.9)           # the snowflake lands (scene 1)
+POP = max(4.6, 0.58 * d[3])           # Stiko puffs up (scene 4)
 CUES = [
-    (1, 0.0, cricket(3.6), 1), (1, 3.6, ding(), 1),
+    (1, 0.0, cricket(HIT), 1), (1, HIT, ding(), 1),
     (2, 0.4, horn(), 1), (2, 1.0, shutter(), 1), (2, 1.7, horn(360), 0.8), (2, 2.6, shutter(), 1), (2, 4.2, shutter(), 1),
     (2, 5.6, shutter(), 1), (2, d[1] - 1.0, whoosh(0.9), 1),
     *[(3, 0.6 + 0.42 * i, notif(i % 3 * 2), 1) for i in range(9)], (3, d[2] - 0.4, whoosh(0.45), 1),
-    (4, 0.3, knock(), 1), *[(4, 0.5 + 0.5 * i, whoosh(0.3), 0.45) for i in range(8)], (4, 5.75, pop(), 1),
+    (4, 0.3, knock(), 1), *[(4, 0.5 + 0.5 * i, whoosh(0.3), 0.45) for i in range(8)], (4, POP - 0.05, pop(), 1),
     (5, 0.0, wind(d[4]), 0.8), (5, 1.0, chatter(), 1), (5, 4.0, chatter(), 1), (5, 7.0, chatter(0.9), 1),
     (6, 0.4, chord([72, 76, 79, 84], 0.12), 1), (6, 4.5, chord([72, 76, 79, 84], 0.0, 1.6), 1),
     (7, 0.3, slide_whistle(), 1), (7, 2.8, slide_whistle(), 0.8), (7, 6.0, groan(), 1), (7, 6.4, boing(), 1),
-    (8, 0.0, hum(d[7]), 0.5), (8, 4.9, thump(), 1),
-    (9, 1.2, sizzle(4.8), 1), (9, 6.3, sad_trombone(), 1),
+    (8, 0.0, hum(d[7]), 0.5), (8, d[7] - 1.15, thump(), 1),
+    (9, 0.09 * d[8], sizzle(0.37 * d[8]), 1), (9, 0.48 * d[8], sad_trombone(), 1),
     (10, d[9] - 2.6, chord([67, 72, 76, 79, 84], 0.1, 2.0), 1),
 ]
 

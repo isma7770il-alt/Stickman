@@ -64,8 +64,8 @@ const BG = {
 // ---------- scenes ----------
 const SCENES = {
   // Hot street. Stiko fans himself until a snowflake lands on his nose.
-  1: (t) => {
-    const hit = 3.6, fanning = t < hit;
+  1: (t, d) => {
+    const hit = Math.max(2.6, d - 1.9), fanning = t < hit;
     const k = 1 + 0.06 * seg(t, 0, hit) + 0.08 * E.out(seg(t, hit, hit + 0.25));
     const q = (k - 1) / 0.14;
     const f = Math.sin(2 * Math.PI * 3 * t);
@@ -74,7 +74,7 @@ const SCENES = {
     if (fanning) me += drop(80, -4 + ((t * 50) % 50)) + drop(-76, 14 + ((t * 40 + 20) % 50), 0.8) + fade(0.5 + 0.5 * f, line('M150 -40 Q166 -10 150 22 M170 -56 Q192 -10 170 36', 5));
     else me += drop(80, -4) + drop(-76, 14, 0.8) + P.flake(0, 38, 0.5, 12);
     let falling = '';
-    if (t > 2 && fanning) { const p = seg(t, 2, hit); falling = P.flake(lerp(700, 600, p) + wave(t, 0.8, 22), lerp(-60, 878, p), 1.55, t * 60); }
+    if (t > hit - 1.6 && fanning) { const p = seg(t, hit - 1.6, hit); falling = P.flake(lerp(700, 600, p) + wave(t, 0.8, 22), lerp(-60, 878, p), 1.55, t * 60); }
     return cam(k, 540 + 60 * q, 960 - 60 * q,
       BG[1] + at(880, 260, 1 + wave(t, 0.6, 0.03), P.sun(0, 0, 100)) +
       fade(0.6 + wave(t, 1.5, 0.4), P.heatWaves(340, 1840 - ((t * 30) % 20), 1.2) + P.heatWaves(860, 1840 - ((t * 30 + 10) % 20), 1.2)) +
@@ -113,8 +113,8 @@ const SCENES = {
   },
 
   // Summer clothes fly out of the wardrobe, then POOF: Stiko wears them all.
-  4: (t) => {
-    const pop = 5.8;
+  4: (t, d) => {
+    const pop = Math.max(4.6, 0.58 * d);
     const items = [
       (x, y, r) => P.shorts(x, y, 0.8, r, '#5BB8FF'), (x, y, r) => P.tshirt(x, y, 0.8, r, C.SUN), (x, y, r) => P.flipflop(x, y, 0.7, r),
       (x, y, r) => P.tshirt(x, y, 0.75, r, '#3FB27F'), (x, y, r) => P.flipflop(x, y, 0.7, r), (x, y, r) => P.shorts(x, y, 0.75, r, C.RED),
@@ -128,7 +128,7 @@ const SCENES = {
       const x = lerp(250, lx, p), y = lerp(1150, ly, p) - 700 * 4 * p * (1 - p);
       clothes += draw(x, y, (i % 2 ? -1 : 1) * (20 + 520 * p));
     });
-    const shake = t > 0.3 && t < 4.8 ? wave(t, 9, 1.2) : 0;
+    const shake = t > 0.3 && t < pop - 1 ? wave(t, 9, 1.2) : 0;
     let me;
     if (t < pop) me = stikoOn(720, 1500, 1.5, { pose: 'down', face: 'worried', headRot: wave(t, 0.5, 6) });
     else {
@@ -193,8 +193,9 @@ const SCENES = {
   },
 
   // Under a blanket while the air conditioner blows snow. Zoom on "عادة!".
-  8: (t) => {
-    const p = E.out(seg(t, 4.9, 5.15));
+  8: (t, d) => {
+    const z = d - 1.15;
+    const p = E.out(seg(t, z, z + 0.25));
     const blink = (t > 2.4 && t < 2.55) || (t > 4.4 && t < 4.52);
     let flakes = '';
     const r = rng(17);
@@ -209,12 +210,12 @@ const SCENES = {
   },
 
   // The sun returns, the snowman melts into a puddle; Stiko picks up the ghutra.
-  9: (t) => {
+  9: (t, d) => {
     const sp = E.out(seg(t, 0, 2));
-    const m = E.inOut(seg(t, 1.2, 6));
-    const pick = 6.6;
+    const m = E.inOut(seg(t, 0.09 * d, 0.46 * d));
+    const pick = 0.5 * d;
     let snowman = '';
-    if (t < 6.1) snowman = fade(1 - seg(t, 5.4, 6), scaleAt(290, 1705, 1 + 0.4 * m, 1 - 0.95 * m, P.snowman(290, 1705, 1.1)));
+    if (t < 0.47 * d) snowman = fade(1 - seg(t, 0.41 * d, 0.46 * d), scaleAt(290, 1705, 1 + 0.4 * m, 1 - 0.95 * m, P.snowman(290, 1705, 1.1)));
     let drips = '';
     if (m > 0 && m < 1) for (let i = 0; i < 4; i++) { const a = (t * 1.3 + i / 4) % 1; drips += drop(220 + i * 45, 1500 + a * 180 - (1 - m) * 200, 0.9); }
     const dip = 16 * Math.sin(Math.PI * seg(t, pick - 0.3, pick + 0.3));
@@ -233,10 +234,10 @@ const SCENES = {
   // Night. Stiko points at the viewer, winks and tugs his cap.
   10: (t, d) => {
     const pt = E.inOut(seg(t, 0.8, 1.3));
-    const capIn = E.inOut(seg(t, 8.8, 9.2)), capOut = E.inOut(seg(t, 9.7, 10.1)), cp = capIn * (1 - capOut);
+    const capIn = E.inOut(seg(t, d - 2.2, d - 1.8)), capOut = E.inOut(seg(t, d - 1.3, d - 0.9)), cp = capIn * (1 - capOut);
     const arms = lerpPose('down', 'point', pt);
     if (cp > 0) arms.R = { ...arms.R, s: [50, 114], c: [lerp(100, 150, cp), lerp(136, 30, cp)], h: [lerp(132, 96, cp), lerp(96, -78, cp)], kind: cp > 0.5 ? 'open' : 'point' };
-    const face = t > 7.2 && t < 9 ? 'wink' : (t > 3 && t < 3.12) || (t > 10.2 && t < 10.32) ? 'blink' : 'confident';
+    const face = t > d - 3.8 && t < d - 2 ? 'wink' : (t > 3 && t < 3.12) || (t > d - 0.8 && t < d - 0.68) ? 'blink' : 'confident';
     const stars = [[150, 330], [420, 260], [700, 420], [980, 330], [300, 520]].map(([x, y], i) => {
       const o = 0.3 + 0.7 * Math.abs(Math.sin(t * 1.7 + i * 1.3));
       return `<path d="M${x} ${y - 16} L${x + 4} ${y - 4} L${x + 16} ${y} L${x + 4} ${y + 4} L${x} ${y + 16} L${x - 4} ${y + 4} L${x - 16} ${y} L${x - 4} ${y - 4} Z" fill="#FFF6C9" opacity="${o}"/>`;
