@@ -61,6 +61,8 @@ python3 -m http.server 8000
 | `icons/` | أيقونة التطبيق للشاشة الرئيسية |
 | `tests/` | الاختبارات الآلية |
 | `assets/audio/` | الملفات الصوتية، وفيها عينة صوت ستيك مان |
+| [`brand/stiko/`](brand/stiko/README.md) | هوية ستيكو: بطاقة الشخصية، ولوحة التعابير، وإعدادات الصوت |
+| [`videos/`](videos/snow-in-gulf/README.md) | مشاريع الفيديوهات: السيناريو، والمشاهد، وخطط التحريك والمونتاج، وكود الفيديو |
 | [`.claude/skills/stickman-master-studio/`](.claude/skills/stickman-master-studio/SKILL.md) | مهارة إنتاج فيديوهات ستيك مان: القصة، المشاهد، البرومبتات، التعليق الصوتي، والنشر |
 
 ## 📜 قواعد المحتوى

@@ -1,0 +1,98 @@
+{
+ "durations": [
+  7.74,
+  8.06,
+  5.66,
+  9.58,
+  7.66,
+  6.54,
+  8.38,
+  4.86,
+  9.02,
+  7.42
+ ],
+ "speech": [
+  [
+   0.25,
+   7.29
+  ],
+  [
+   0.25,
+   7.61
+  ],
+  [
+   0.25,
+   5.21
+  ],
+  [
+   0.25,
+   9.13
+  ],
+  [
+   0.25,
+   7.21
+  ],
+  [
+   0.25,
+   6.09
+  ],
+  [
+   0.25,
+   7.93
+  ],
+  [
+   0.25,
+   4.41
+  ],
+  [
+   0.25,
+   8.57
+  ],
+  [
+   0.25,
+   6.97
+  ]
+ ],
+ "voice": [
+  {
+   "file": "../output/voice/scene-01.wav",
+   "at": 0.25
+  },
+  {
+   "file": "../output/voice/scene-02.wav",
+   "at": 7.99
+  },
+  {
+   "file": "../output/voice/scene-03.wav",
+   "at": 16.05
+  },
+  {
+   "file": "../output/voice/scene-04.wav",
+   "at": 21.71
+  },
+  {
+   "file": "../output/voice/scene-05.wav",
+   "at": 31.29
+  },
+  {
+   "file": "../output/voice/scene-06.wav",
+   "at": 38.95
+  },
+  {
+   "file": "../output/voice/scene-07.wav",
+   "at": 45.49
+  },
+  {
+   "file": "../output/voice/scene-08.wav",
+   "at": 53.87
+  },
+  {
+   "file": "../output/voice/scene-09.wav",
+   "at": 58.73
+  },
+  {
+   "file": "../output/voice/scene-10.wav",
+   "at": 67.75
+  }
+ ]
+}

@@ -42,6 +42,11 @@ Plain HTML, CSS and JavaScript ES modules. No build step, no dependencies.
   sample, useful for testing audio upload.
 - `.claude/skills/stickman-master-studio/`: skill for video production
   (stories, scenes, prompts, voiceover, publishing).
+- `brand/stiko/`: Stiko, the channel's narrator and hero: character card,
+  expression sheet, voice settings, and `draw-stiko.js`.
+- `videos/<name>/`: one folder per video, in the skill's numbered structure.
+  `videos/snow-in-gulf/code/` draws, animates and encodes the first video;
+  its `output/` folder is generated and not committed.
 
 ## Working with the user
 - Always reply in simple Arabic. The user is a beginner on an iPad.
