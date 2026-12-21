@@ -83,11 +83,14 @@ const SCENES = {
     // Landing spots stay clear of the caption strip at the bottom middle.
     const land = [[690, 860], [850, 900], [1000, 855], [420, 960], [250, 900], [1500, 930], [180, 1030], [1700, 1010]];
     let clothes = '';
+    // Just before the poof, every piece flies onto Stiko and vanishes into the cloud.
+    const onto = E.in(seg(t, pop - 0.35, pop));
     items.forEach((draw, i) => {
       const p = seg(t, 0.5 + i * 0.5, 1.4 + i * 0.5);
-      if (p <= 0) return;
+      if (p <= 0 || t >= pop) return;
       const [lx, ly] = land[i];
-      clothes += draw(lerp(520, lx, p), lerp(600, ly, p) - 520 * 4 * p * (1 - p), (i % 2 ? -1 : 1) * (20 + 520 * p));
+      const x = lerp(520, lx, p), y = lerp(600, ly, p) - 520 * 4 * p * (1 - p);
+      clothes += draw(lerp(x, 1120, onto), lerp(y, 560, onto), (i % 2 ? -1 : 1) * (20 + 520 * p));
     });
     const shake = t > 0.3 && t < pop - 1 ? wave(t, 9, 1.2) : 0;
     let me;

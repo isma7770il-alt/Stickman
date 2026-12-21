@@ -84,12 +84,14 @@ const SCENES = {
       (x, y, r) => P.shorts(x, y, 0.8, r), (x, y, r) => P.tshirt(x, y, 0.7, r, C.RED)];
     const land = [[300, 1640], [470, 1700], [600, 1610], [390, 1770], [180, 1720], [560, 1800], [250, 1840], [700, 1730]];
     let clothes = '';
+    // Just before the poof, every piece flies onto Stiko and vanishes into the cloud.
+    const onto = E.in(seg(t, pop - 0.35, pop));
     items.forEach((draw, i) => {
       const p = seg(t, 0.5 + i * 0.5, 1.4 + i * 0.5);
-      if (p <= 0) return;
+      if (p <= 0 || t >= pop) return;
       const [lx, ly] = land[i];
       const x = lerp(250, lx, p), y = lerp(1150, ly, p) - 700 * 4 * p * (1 - p);
-      clothes += draw(x, y, (i % 2 ? -1 : 1) * (20 + 520 * p));
+      clothes += draw(lerp(x, 720, onto), lerp(y, 1150, onto), (i % 2 ? -1 : 1) * (20 + 520 * p));
     });
     const shake = t > 0.3 && t < pop - 1 ? wave(t, 9, 1.2) : 0;
     let me;
