@@ -1,0 +1,278 @@
+{
+ "durations": [
+  13.46,
+  8.96,
+  8.56,
+  13.16,
+  10.25,
+  12.29,
+  11.12,
+  9.32,
+  9.33,
+  8.95,
+  13.14,
+  9.43,
+  9.49,
+  10.04,
+  7.96,
+  12.91,
+  8.84,
+  9.22,
+  6.79,
+  12.53,
+  8.0,
+  6.41,
+  6.4,
+  10.13,
+  10.65,
+  8.32,
+  9.64,
+  9.63,
+  5.8,
+  14.51
+ ],
+ "speech": [
+  [
+   0.3,
+   11.96
+  ],
+  [
+   0.3,
+   8.06
+  ],
+  [
+   0.3,
+   8.16
+  ],
+  [
+   0.3,
+   12.46
+  ],
+  [
+   0.3,
+   9.85
+  ],
+  [
+   0.3,
+   11.89
+  ],
+  [
+   0.3,
+   10.72
+  ],
+  [
+   0.3,
+   8.92
+  ],
+  [
+   0.3,
+   8.93
+  ],
+  [
+   0.3,
+   8.55
+  ],
+  [
+   0.3,
+   12.74
+  ],
+  [
+   0.3,
+   9.03
+  ],
+  [
+   0.3,
+   9.09
+  ],
+  [
+   0.3,
+   9.14
+  ],
+  [
+   0.3,
+   7.56
+  ],
+  [
+   0.3,
+   12.21
+  ],
+  [
+   0.3,
+   8.44
+  ],
+  [
+   0.3,
+   8.82
+  ],
+  [
+   0.3,
+   6.39
+  ],
+  [
+   0.3,
+   12.13
+  ],
+  [
+   0.3,
+   7.6
+  ],
+  [
+   0.3,
+   5.71
+  ],
+  [
+   0.3,
+   6.0
+  ],
+  [
+   0.3,
+   9.43
+  ],
+  [
+   0.3,
+   8.85
+  ],
+  [
+   0.3,
+   6.72
+  ],
+  [
+   0.3,
+   8.44
+  ],
+  [
+   0.3,
+   8.53
+  ],
+  [
+   0.3,
+   4.8
+  ],
+  [
+   0.3,
+   13.21
+  ]
+ ],
+ "voice": [
+  {
+   "file": "../output/voice/scene-01.wav",
+   "at": 0.3
+  },
+  {
+   "file": "../output/voice/scene-02.wav",
+   "at": 13.76
+  },
+  {
+   "file": "../output/voice/scene-03.wav",
+   "at": 22.72
+  },
+  {
+   "file": "../output/voice/scene-04.wav",
+   "at": 31.28
+  },
+  {
+   "file": "../output/voice/scene-05.wav",
+   "at": 44.44
+  },
+  {
+   "file": "../output/voice/scene-06.wav",
+   "at": 54.69
+  },
+  {
+   "file": "../output/voice/scene-07.wav",
+   "at": 66.98
+  },
+  {
+   "file": "../output/voice/scene-08.wav",
+   "at": 78.1
+  },
+  {
+   "file": "../output/voice/scene-09.wav",
+   "at": 87.42
+  },
+  {
+   "file": "../output/voice/scene-10.wav",
+   "at": 96.75
+  },
+  {
+   "file": "../output/voice/scene-11.wav",
+   "at": 105.7
+  },
+  {
+   "file": "../output/voice/scene-12.wav",
+   "at": 118.84
+  },
+  {
+   "file": "../output/voice/scene-13.wav",
+   "at": 128.27
+  },
+  {
+   "file": "../output/voice/scene-14.wav",
+   "at": 137.76
+  },
+  {
+   "file": "../output/voice/scene-15.wav",
+   "at": 147.8
+  },
+  {
+   "file": "../output/voice/scene-16.wav",
+   "at": 155.76
+  },
+  {
+   "file": "../output/voice/scene-17.wav",
+   "at": 168.67
+  },
+  {
+   "file": "../output/voice/scene-18.wav",
+   "at": 177.51
+  },
+  {
+   "file": "../output/voice/scene-19.wav",
+   "at": 186.73
+  },
+  {
+   "file": "../output/voice/scene-20.wav",
+   "at": 193.52
+  },
+  {
+   "file": "../output/voice/scene-21.wav",
+   "at": 206.05
+  },
+  {
+   "file": "../output/voice/scene-22.wav",
+   "at": 214.05
+  },
+  {
+   "file": "../output/voice/scene-23.wav",
+   "at": 220.46
+  },
+  {
+   "file": "../output/voice/scene-24.wav",
+   "at": 226.86
+  },
+  {
+   "file": "../output/voice/scene-25.wav",
+   "at": 236.99
+  },
+  {
+   "file": "../output/voice/scene-26.wav",
+   "at": 247.64
+  },
+  {
+   "file": "../output/voice/scene-27.wav",
+   "at": 255.96
+  },
+  {
+   "file": "../output/voice/scene-28.wav",
+   "at": 265.6
+  },
+  {
+   "file": "../output/voice/scene-29.wav",
+   "at": 275.23
+  },
+  {
+   "file": "../output/voice/scene-30.wav",
+   "at": 281.03
+  }
+ ]
+}
