@@ -1,5 +1,6 @@
 // Drawing kit for the long episode, 1920x1080: people, props, sky and helpers in the same flat outlined style.
-const { C, S, g, line, stiko, faceWith, sleeve, hand } = require('../../karak-power/code/lib');
+const { C, S, g, line, stiko: drawn, faceWith, sleeve, hand, getTalk } = require('../../karak-power/code/lib');
+const stiko = (o = {}) => drawn(getTalk() ? { ...o, mute: false } : o); // his mouth moves only in his own lines (SPEAK in film.js)
 const W = 1920, H = 1080;
 const cl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), ez = (t, a, b) => { const p = cl((t - a) / (b - a)); return p * p * (3 - 2 * p); };
 const mix = (a, b, p) => a + (b - a) * p, pop = (t, a) => { const p = cl((t - a) / .35); return p <= 0 ? 0 : 1 + Math.sin(p * Math.PI) * .18 - (1 - p) ** 2; };

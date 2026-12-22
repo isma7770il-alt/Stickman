@@ -1,5 +1,7 @@
 """Sound effects for the Short, made from scratch (no music, no samples). Usage: python short-sound.py OUT.wav [VOICE.wav]"""
 import sys, os, json, wave, numpy as np
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from sfx import under
 R = 48000; T = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'short-timing.json')))['shots']; N = int((T[-1]['start'] + T[-1]['dur']) * R); mix = np.zeros(N + R); rng = np.random.default_rng(3)
 tt = lambda d: np.arange(int(d * R)) / R
 def add(x, t, g=1.0): i = int(t * R); n = min(len(x), len(mix) - i); mix[i:i + n] += x[:n] * g
@@ -36,5 +38,5 @@ add(beat(), s[8] + q[8][0] + .35, 1.2); add(pop(), s[9] + .15, .4); add(quack(),
 mix = np.tanh(mix[:N] * .9)
 if len(sys.argv) > 2:
     w = wave.open(sys.argv[2]); v = np.frombuffer(w.readframes(w.getnframes()), np.int16) / 32768; assert w.getframerate() == R and w.getnchannels() == 1
-    v = np.pad(v, (0, max(0, N - len(v))))[:N]; e = np.convolve(abs(v), np.ones(9600) / 9600, 'same'); mix = mix * .55 * (1 - .5 * np.minimum(1, e * 12)) + v
+    v = np.pad(v, (0, max(0, N - len(v))))[:N]; e = np.convolve(abs(v), np.ones(9600) / 9600, 'same'); mix = under(mix * .55 * (1 - .5 * np.minimum(1, e * 12)), v)
 w = wave.open(sys.argv[1], 'wb'); w.setnchannels(1); w.setsampwidth(2); w.setframerate(R); w.writeframes((np.clip(mix, -1, 1) * 30000).astype(np.int16).tobytes()); print('sound', round(N / R, 1), 's peak', round(abs(mix).max(), 2))

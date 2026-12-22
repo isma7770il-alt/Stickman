@@ -186,5 +186,5 @@ exec('part' + sys.argv[1] + '()')
 mix = np.tanh(mix[:N] * .9)
 if len(sys.argv) > 3:
     w = wave.open(sys.argv[3]); v = np.frombuffer(w.readframes(w.getnframes()), np.int16) / 32768; v = np.pad(v, (0, max(0, N - len(v))))[:N]
-    e = np.convolve(abs(v), np.ones(9600) / 9600, 'same'); mix = mix * .55 * (1 - .5 * np.minimum(1, e * 12)) + v
+    e = np.convolve(abs(v), np.ones(9600) / 9600, 'same'); mix = under(mix * .55 * (1 - .5 * np.minimum(1, e * 12)), v)
 w = wave.open(sys.argv[2], 'wb'); w.setnchannels(1); w.setsampwidth(2); w.setframerate(R); w.writeframes((np.clip(mix, -1, 1) * 30000).astype(np.int16).tobytes()); print('sound', round(N / R, 1), 's peak', round(abs(mix).max(), 2))

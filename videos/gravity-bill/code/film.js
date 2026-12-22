@@ -17,9 +17,14 @@ for (const s of T) { s.at = (w, n = 1) => { const m = s.words.filter((x) => bare
   const joined = []; for (const p of phrases) { const q = joined.at(-1); if (q && !/[.؟!]$/.test(q.at(-1)[0]) && q.length + p.length <= 5) q.push(...p); else joined.push([...p]); }
   s.caps = []; const split = (p) => { if (p.length <= 5) { s.caps.push(p); return; } let k = Math.ceil(p.length / 2); while (k > 1 && small.has(p[k - 1][0])) k--; split(p.slice(0, k)); split(p.slice(k)); }; joined.forEach(split);
   s.caps = s.caps.map((k, i) => ({ t: k[0][1] - .05, end: s.caps[i + 1] ? s.caps[i + 1][0][1] - .05 : k.at(-1)[2] + .3, text: k.map((x) => x[0]).join(' ').replace(/[.،:]+$/, '') })); }
+// Stiko's own lines, from this word to the end of that one. Everything else is told about him, with his mouth closed.
+const SPEAK = { 3: [['تعال', 'للبداية']], 6: [['خلني', 'لك']], 12: [['بسيطة', 'أسبح']], 16: [['أنا', 'فوق'], ['لا', 'فوق', 2]], 17: [['ما', 'عندي']], 22: [['أنا', 'المقلوبة']], 40: [['ليش', 'تعرفوني']], 43: [['أوعدك', 'عليها']], 53: [['الأخير', 'الأخير']], 55: [['لحظة', 'دفعت']], 56: [['طيب', 'ببلاش']], 65: [['ادفع', 'ادفع'], ['كيف', 'معك']], 68: [['وعدتك', 'تركضين']], 78: [['لو', 'يخلص']] };
+const MOUTH = fs.existsSync(path.join(__dirname, 'film-mouth.json')) ? require('./film-mouth.json') : {};
+for (const s of T) s.talk = (SPEAK[s.n] || []).map(([a, b, k = 1]) => [s.at(a), s.words.filter((x) => bare(x[0]) === bare(b))[k - 1][2]]);
+const talk = (s, t) => s.talk.some(([a, b]) => t >= a - .03 && t <= b + .03) ? (MOUTH[s.n] || [])[Math.round(t * 30)] || 0 : 0;
 const caption = (s, t) => { const c = s.caps.find((x) => t >= x.t && t < x.end); return c ? put(960, 1010, .92 + .08 * cl((t - c.t) / .1), 0, txt(0, 0, 66, c.text, '#fff', 20)) : ''; };
 function frame(time) {
-  let i = T.findIndex((s) => time < s.start + s.dur); if (i < 0) i = T.length - 1; const s = T[i], t = time - s.start; setNow(time); setTalk(0);
+  let i = T.findIndex((s) => time < s.start + s.dur); if (i < 0) i = T.length - 1; const s = T[i], t = time - s.start; setNow(time); setTalk(talk(s, t));
   const f = SCENES[s.n](t, s.dur, s.at), c = { x: 960, y: 540, z: 1, r: 0, ...f.cam };
   // The camera never stops: a slow push, a light float, and a small punch at every cut.
   c.z *= 1.03 + .006 * t + (f.soft ? 0 : .05 * (1 - cl(t / .28)) ** 2); c.x += wob(time, .31, 9); c.y += wob(time, .43, 6, 1); c.r += wob(time, .23, .3, 2);

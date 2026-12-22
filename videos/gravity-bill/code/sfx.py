@@ -14,3 +14,11 @@ def tick(): t = tt(.05); return np.sin(2 * np.pi * 1900 * t) * np.exp(-t * 90)
 def snap(): t = tt(.35); return band(rng.standard_normal(len(t)), 700, 9000) * np.exp(-t * 28) + .8 * np.sin(2 * np.pi * 130 * t) * np.exp(-t * 18)
 def rumble(d): t = tt(d); return fade(band(rng.standard_normal(len(t)), 28, 95), .8, .3)
 def pop(): t = tt(.12); return np.sin(2 * np.pi * (300 * t + 1800 * t * t)) * np.exp(-t * 22)
+
+def under(fx, v, r=48000, gap=.2):
+    """Voice over effects: wherever somebody is speaking, the effects stay about 14 dB below the voice. Between words they come back."""
+    h = r // 100; n = -(-len(v) // h); lev = lambda x: np.sqrt((np.pad(x, (0, n * h - len(x))).reshape(n, h) ** 2).mean(1))
+    a, b = lev(v), lev(fx); speak = a > .006; near = np.array([a[max(0, i - 6):i + 7].max() for i in range(n)])
+    talk = np.array([speak[max(0, i - 2):i + 5].any() for i in range(n)]); g = np.where(talk, np.minimum(1, near * gap / np.maximum(b, 1e-5)), 1)
+    g = np.array([g[max(0, i - 5):i + 6].min() for i in range(n)]); g = np.convolve(np.pad(g, 4, 'edge'), np.ones(9) / 9, 'valid')
+    return fx * np.interp(np.arange(len(v)), np.arange(n) * h + h / 2, g) + v
