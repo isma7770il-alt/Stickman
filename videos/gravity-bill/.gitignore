@@ -1,0 +1,3 @@
+# Generated files: the rendered video, audio mix and working files.
+output/
+__pycache__/
