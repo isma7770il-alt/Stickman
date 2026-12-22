@@ -34,6 +34,12 @@ async function open(b) {
 const draw = async (p, t, q = 93) => { await p.evaluate((f) => { document.getElementById('cam').style.transform = f.cam; for (const k of ['back', 'front', 'over']) document.getElementById(k).innerHTML = f[k]; for (const i of document.images) i.style.display = i.id === 'p-' + f.plate ? '' : 'none'; }, frame(t)); return p.screenshot({ type: 'jpeg', quality: q }); };
 (async () => {
   const b = await chromium.launch(), end = T.at(-1).start + T.at(-1).dur;
+  if (process.argv[3] === '--words') { // every word drawn on screen, four times a second: is any of it cut by the edge?
+    const b = await chromium.launch(), p = await open(b), end = T.at(-1).start + T.at(-1).dur, bad = {};
+    for (let time = 0; time < end; time += .25) { const s = T.findLast((x) => x.start <= time), f = frame(time);
+      for (const [w, cut] of await p.evaluate((f) => { document.getElementById('cam').style.transform = f.cam; for (const k of ['back', 'front', 'over']) document.getElementById(k).innerHTML = f[k];
+        return [...document.querySelectorAll('text')].map((e) => { const r = e.getBoundingClientRect(), n = r.height * .2; return [e.textContent, Math.round(Math.max(-r.left, r.right - 1920, -r.top - n, r.bottom - 1080 - n)), r]; }).filter(([, c, r]) => c > 0 && r.right > 0 && r.left < 1920 && r.bottom > 0 && r.top < 1080 && r.width > 20).map(([w, c]) => [w, c]); }, f)) { const k = s.n + ' ' + w, o = bad[k] || (bad[k] = { cut: 0, from: +(time - s.start).toFixed(2), n: 0 }); o.cut = Math.max(o.cut, cut); o.n++; } }
+    for (const [k, o] of Object.entries(bad)) console.log('scene', k, '| cut', o.cut, 'px | from', o.from, 's |', o.n * .25, 's'); console.log('words checked'); await b.close(); return; }
   if (process.argv[3] === '--stills') { const dir = process.argv[4]; fs.mkdirSync(dir, { recursive: true }); const only = process.argv[5] ? process.argv[5].split(',').map(Number) : NS, jobs = T.filter((s) => only.includes(s.n)).flatMap((s) => { const m = Math.max(4, Math.round(s.dur / 1.25)); return Array.from({ length: m }, (_, j) => [s.start + s.dur * (j + .5) / m, `${String(s.n).padStart(2, '0')}-${String(j).padStart(2, '0')}.jpg`]); });
     await Promise.all([0, 1, 2, 3].map(async (k) => { const p = await open(b); for (let i = k; i < jobs.length; i += 4) fs.writeFileSync(path.join(dir, jobs[i][1]), await draw(p, jobs[i][0])); })); await b.close(); return; }
   const out = path.resolve(process.argv[3]), N = Math.round(end * FPS), K = Math.max(2, Math.min(4, os.cpus().length)), parts = [];

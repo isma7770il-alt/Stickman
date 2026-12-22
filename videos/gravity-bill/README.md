@@ -29,6 +29,7 @@ python3 film-timing.py                                  # توقيت المشا�
 node film.js 1 ../output/part1-video.mp4                # الأجزاء من 1 إلى 5
 python3 film-sound.py 1 ../output/part1-mix.wav         # مؤثرات الجزء
 node film.js 1 --stills ../output/check                 # صور للمراجعة
+node film.js 1 --words                                  # هل فيه كلمة مقصوصة من حافة الشاشة؟
 ```
 
 الفيديوهات تطلع في `output/`، وما تنرفع على GitHub.
