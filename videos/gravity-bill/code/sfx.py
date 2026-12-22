@@ -16,9 +16,12 @@ def rumble(d): t = tt(d); return fade(band(rng.standard_normal(len(t)), 28, 95),
 def pop(): t = tt(.12); return np.sin(2 * np.pi * (300 * t + 1800 * t * t)) * np.exp(-t * 22)
 
 def under(fx, v, r=48000, gap=.2):
-    """Voice over effects: wherever somebody is speaking, the effects stay about 14 dB below the voice. Between words they come back."""
-    h = r // 100; n = -(-len(v) // h); lev = lambda x: np.sqrt((np.pad(x, (0, n * h - len(x))).reshape(n, h) ** 2).mean(1))
-    a, b = lev(v), lev(fx); speak = a > .006; near = np.array([a[max(0, i - 6):i + 7].max() for i in range(n)])
-    talk = np.array([speak[max(0, i - 2):i + 5].any() for i in range(n)]); g = np.where(talk, np.minimum(1, near * gap / np.maximum(b, 1e-5)), 1)
-    g = np.array([g[max(0, i - 5):i + 6].min() for i in range(n)]); g = np.convolve(np.pad(g, 4, 'edge'), np.ones(9) / 9, 'valid')
-    return fx * np.interp(np.arange(len(v)), np.arange(n) * h + h / 2, g) + v
+    """Voice over effects: wherever somebody is speaking, the effects stay about 14 dB below the voice.
+    They go down just before he speaks and come back slowly, so nothing pumps, and soft air runs under everything, so nothing drops to dead silence."""
+    h = r // 100; n = -(-len(v) // h); lev = lambda x: np.sqrt((np.pad(x, (0, n * h - len(x))).reshape(n, h) ** 2).mean(1)); wide = lambda x, a, b, f: np.array([f(x[max(0, i - a):i + b + 1]) for i in range(n)])
+    a, b = wide(lev(v), 12, 12, np.max), wide(lev(fx), 6, 6, np.max); talk = wide(lev(v) > .006, 18, 8, np.any)
+    g = wide(np.where(talk, np.minimum(1, a * gap / np.maximum(b, 1e-5)), 1), 2, 6, np.min)
+    for i in range(1, n): g[i] = min(g[i], g[i - 1] + (1 - g[i - 1]) * .025)
+    g = np.convolve(np.pad(g, 4, 'edge'), np.ones(9) / 9, 'valid'); m = len(v)
+    q = np.random.default_rng(1).standard_normal(m); f = np.fft.rfft(q); w = np.fft.rfftfreq(m, 1 / r); f *= (w > 90) * (w < 1400) / np.sqrt(np.maximum(w, 90)); q = np.fft.irfft(f, m); q *= .0055 / q.std()
+    return fx * np.interp(np.arange(m), np.arange(n) * h + h / 2, g) + v + q * (.85 + .15 * np.sin(np.arange(m) / r * .9))
