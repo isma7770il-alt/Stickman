@@ -30,7 +30,9 @@ def part1():
   for k in np.arange(at(2, 'إذا'), at(3), .72): add(beat(), k, .9); add(beat(), k + .24, .5)
   a, b = at(3, 'مين') - .1, at(3, 'أنت') - .05
   for i in range(4): add(whoosh(.3), a + i * (b - a) / 4 - .05, .5); add(beat(), a + i * (b - a) / 4, 1.0)
-  add(quack(), at(3, 'بطة') + .3, .5); add(whoosh(1.0), at(3, 'بطة') + .6, .5)
+  add(quack(), at(3, 'بطة') + .3, .5); e = at(3, 'والنهاية') - .1; add(beat(), e, 1.3); add(snap(), e + .3, .5); add(snap(), at(3, 'تتوقعها') - .1, .8); add(beat(), at(3, 'تتوقعها') - .1, 1.2)
+  r0, r1 = at(3, 'مع') - .1, at(3, 'تعال') - .1; [add(tick(), k, .5) for k in np.arange(r0, r1, .11)]; add(whoosh(r1 - r0), r0, .5); add(ding(988, 1.2), at(3, 'مر'), .2)
+  add(pop(), at(3, 'تعال') - .1, .5); add(whoosh(1.0), at(3, 'للبداية') + .2, .6)
   for n in (4, 5, 11, 12, 13, 14, 15): add(room(D(n)), at(n), .05)
   add(ding(), at(4, 'إشعار'), .35); add(ding(1760), at(4, 'إشعار') + .12, .3); a = at(5, 'ليش'); add(whoosh(1.3), a - .1, .45); add(whoosh(1.2), a + .9, .35); add(beat(), a + 2.0, .9)
   add(pop(), at(6, 'قبل'), .4); add(whoosh(.5), at(6, 'طلعت') - .2, .35); add(ding(988, 1.4), at(6, 'ثبات'), .3); add(ding(1318, 1.4), at(6, 'ثبات') + .12, .25); add(whoosh(.5), at(6, 'حمّل') - .2, .3); add(ding(1568), at(6, 'وادفع'), .25); add(steps(D(6) - (at(6, 'وتبقى') - at(6))), at(6, 'وتبقى'), .4)
