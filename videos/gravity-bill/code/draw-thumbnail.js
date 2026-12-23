@@ -1,8 +1,9 @@
-// The YouTube thumbnail, 1280x720. Usage: node draw-thumbnail.js OUT.png
+// The episode's thumbnail (1280x720) and the Short's cover (1080x1920).
+// Usage: node draw-thumbnail.js OUT.png        node draw-thumbnail.js OUT.png tall
 const fs = require('fs'), path = require('path'), { chromium } = require('playwright');
 const { C, S, W, H, line, stiko, put, txt, duck, rect, noura, night, DEFS, rng } = require('./film-kit');
 const { FACES, FACE_PARTS } = require('../../karak-power/code/lib');
-const b64 = (f) => fs.readFileSync(path.resolve(__dirname, f)).toString('base64'), [out] = process.argv.slice(2);
+const b64 = (f) => fs.readFileSync(path.resolve(__dirname, f)).toString('base64'), [out, shape] = process.argv.slice(2);
 const MX = 1330, MY = 440, R = 520;
 // The falling moon, red hot, with the air burning around it.
 const fire = [1.5, 1.32, 1.17].map((k, i) => `<circle cx="${MX}" cy="${MY}" r="${R * k}" fill="${['#7A1F3A', '#C23A2E', '#F08A2C'][i]}" opacity="${[.45, .6, .85][i]}"/>`).join('');
@@ -20,8 +21,12 @@ const wheel = (x) => `<circle cx="${x}" cy="62" r="36" fill="${C.INK}"/><circle 
 const car = `<path d="M-96 -20 L-62 -88 Q-56 -98 -42 -98 H48 Q62 -98 70 -88 L108 -20 Z" fill="#2FB5A8" ${S} stroke-width="12"/><path d="M-66 -24 L-42 -74 H-4 V-24 Z M16 -74 H46 L74 -24 H16 Z" fill="#CFF1F5" ${S} stroke-width="7"/>` + rect(-172, -28, 344, 90, 34, '#2FB5A8', 12) + rect(146, -8, 24, 26, 8, '#FFE27A', 6) + rect(-170, -8, 20, 26, 8, '#E23B2E', 6) + wheel(-96) + wheel(96);
 // Everyone flies up; the duck never turns over (it matters in the story).
 const flying = put(1775, 190, .78, 0, noura({ face: 'chatter', hL: [-120, -20], hR: [120, -30] })) + put(1000, 840, 1.2, 0, duck) + put(1690, 740, 1.05, -14, car);
-(async () => { const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 }), L = `position:absolute;left:0;top:0;width:1280px;height:720px`, svg = (x) => `<svg style="${L}" viewBox="0 0 ${W} ${H}" direction="rtl">${x}</svg>`;
+// The same picture for a phone held upright. The words stay clear of the buttons YouTube puts at the bottom and on the right.
+const tall = `<g transform="translate(${540 - MX * 1.02} ${1010 - MY * 1.02}) scale(1.02)">${fire}${moon}</g>` + Array.from({ length: 22 }, () => `<path d="M${r() * 1080} ${r() * 1500} v${70 + r() * 150}" stroke="#FFD9A0" stroke-width="${5 + r() * 6}" stroke-linecap="round" opacity=".55"/>`).join('');
+const tallFront = put(540, 860, 1.85, 0, stiko({ pose: 'armsUp', face: 'scream', mute: true }) + sweat) + put(925, 730, .76, 0, noura({ face: 'chatter', hL: [-120, -20], hR: [120, -30] })) + put(165, 1330, 1.2, 0, duck) + put(880, 1340, .92, -14, car) +
+  put(540, 290, 1, 0, txt(0, 0, 218, 'الجاذبية', '#fff', 48) + txt(0, 250, 212, 'انقطعت؟!', '#FFD43B', 48));
+(async () => { const T = shape === 'tall', w = T ? 1080 : 1280, h = T ? 1920 : 720, b = await chromium.launch(), p = await b.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 1 }), L = `position:absolute;left:0;top:0;width:${w}px;height:${h}px`, svg = (x) => `<svg style="${L}" viewBox="0 0 ${T ? w : W} ${T ? h : H}" direction="rtl">${x}</svg>`;
   await p.setContent(`<style>@font-face{font-family:Cairo;src:url(data:font/woff2;base64,${b64('../../../fonts/Cairo-Variable.woff2')})}*{margin:0}body{overflow:hidden}text{font-family:Cairo}</style>` +
-    svg(`<defs><radialGradient id="hot"><stop offset=".35" stop-color="#FF8A4A"/><stop offset="1" stop-color="#D8321F"/></radialGradient><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#12103A"/><stop offset=".7" stop-color="#3A1B52"/><stop offset="1" stop-color="#8A2B45"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#sky)"/>${fire}${moon}${streaks}`) +
-    `<img style="${L};top:122px" src="data:image/png;base64,${b64('places-wide/moon.png')}">` + svg(DEFS + flying + hero + title + alert));
+    svg(`<defs><radialGradient id="hot"><stop offset=".35" stop-color="#FF8A4A"/><stop offset="1" stop-color="#D8321F"/></radialGradient><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#12103A"/><stop offset=".7" stop-color="#3A1B52"/><stop offset="1" stop-color="#8A2B45"/></linearGradient></defs><rect width="${W}" height="${T ? h : H}" fill="url(#sky)"/>${T ? tall : fire + moon + streaks}`) +
+    `<img style="${L};top:${T ? 420 : 122}px" src="data:image/png;base64,${b64(`places-${T ? 'tall' : 'wide'}/moon.png`)}">` + svg(DEFS + (T ? tallFront : flying + hero + title + alert)));
   await p.evaluate(() => Promise.all([document.fonts.load('900 40px Cairo', 'ا'), ...[...document.images].map((i) => i.decode())])); await p.screenshot({ path: out }); await b.close(); })();
