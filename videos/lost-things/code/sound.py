@@ -69,17 +69,17 @@ else:
     s = at(4); [add(s + .05 + i * .11, ding(1900 if i % 2 else 1600, .12), .16) for i in range(12)]; steps(s + .3, at(4, 'تحت'), .24); [add(at(4, 'لا', k) - .02, boing(120), .30) for k in (1, 2)]; add(at(4, 'ورا') - .05, rumble(2.2), .16); add(at(4, 'تصرخ'), clatter(1.8, 18), .16)
     e = at(5, 'يدق', end=True); kn([e + .06, e + .32, e + .58]); add(at(5, 'تفتح') + .02, creak(.45), .12); add(at(5, 'فردة') - .08, shine(1.8, 740), .26); [add(at(5, 'واقفة') + i * .63, boing(210), .16) for i in range(2)]
     add(at(6, 'تسكر') + .42, slam(), .42); e = at(6, 'يدق', end=True); kn([e + .05, e + .3]); add(at(6, 'تفتح') - .05, creak(.35), .12); add(at(6, 'ريموت') - .08, pop(), .4)
-    for k in (1, 2, 3): e = at(7, 'يدق', k) + .3; kn([e, e + .24])
+    for k in (1, 2, 3): e = at(7, 'يدق', k) + .16; kn([e, e + .24]); add(e + .5, creak(.35), .12)
     for u in ('سماعة', 'مفتاح'): add(at(7, u) - .08, pop(), .45)
     add(at(7, 'مفتاح') + .05, clatter(.4, 8, 2200, 6000), .16); add(at(7, 'مظلتك') - .08, whoosh(.4), .3); add(at(7, 'معصبة') - .1, rumble(1.0), .3)
     [add(at(8) + .15 + i * .28, pop(), .25) for i in range(4)]; a = at(8, 'تقرأها') - .05; l = (at(8, 'وتفهم') - .05 - a) / 4; [add(a + i * l, tick(), .3) for i in range(4)]; add(at(8, 'القاعدة'), ding(1320), .3)
     [add(at(9) + i * .2, boing(230 + 12 * (i % 5)), .07) for i in range(28)]; [add(at(9, u), pop(), .22) for u in ('الجديد', 'للقديم')]
     add(at(10), fade(band(rng.standard_normal(int(1.2 * R)), 200, 1400), .05, .1), .14); add(at(10, 'وتجلس'), knock(.8), .3)
     # 11-14
-    add(at(11) + .1, clatter(3.0, 90, 900, 5200), .24); add(at(11, 'كلها'), pop(), .3); add(at(11, 'وما') + .2, pop(), .25)
-    add(at(12) + .1, clatter(1.2, 30, 500, 1900), .26); add(at(12, 'اللي') + .05, rumble(1.6), .28)
-    add(at(13) + .1, clatter(3.6, 60, 2600, 7200), .18); add(at(13, 'خمسة'), ding(1560, .5), .22); add(at(13, 'وعشرة'), ding(1860, .5), .22); add(at(13, 'وخمسين') - .05, shine(1.8, 880), .26); [add(at(13, 'ترقص') + i * .33, boing(150 + 60 * (i % 2)), .22) for i in range(9)]; add(at(13, 'غني'), clatter(1.4, 30, 2600, 7200), .16)
-    steps(at(14), at(14, 'اللي'), .17, .2); add(at(14, 'اللي') + .6, whoosh(.9), .16); add(at(14, 'رجع') - .05, shine(1.4, 990), .24); add(at(14, 'متأخر') + .1, boing(100), .3)
+    kn([at(11) + .05, at(11) + .27]); add(at(11) + .42, creak(.3), .12); add(at(11) + .55, clatter(3.0, 90, 900, 5200), .24); add(at(11, 'كلها'), pop(), .3); add(at(11, 'وما') + .2, pop(), .25)
+    add(at(12), creak(.3), .12); add(at(12) + .3, clatter(1.2, 30, 500, 1900), .26); add(at(12, 'اللي') + .05, rumble(1.6), .28)
+    add(at(13), creak(.3), .12); add(at(13) + .25, clatter(3.6, 60, 2600, 7200), .18); add(at(13, 'خمسة'), ding(1560, .5), .22); add(at(13, 'وعشرة'), ding(1860, .5), .22); add(at(13, 'وخمسين') - .05, shine(1.8, 880), .26); [add(at(13, 'ترقص') + i * .33, boing(150 + 60 * (i % 2)), .22) for i in range(9)]; add(at(13, 'غني'), clatter(1.4, 30, 2600, 7200), .16)
+    add(at(14), creak(.3), .12); steps(at(14) + .35, at(14, 'اللي'), .17, .2); add(at(14, 'اللي') + .6, whoosh(.9), .16); add(at(14, 'رجع') - .05, shine(1.4, 990), .24); add(at(14, 'متأخر') + .1, boing(100), .3)
     # 15-20
     add(at(15, 'يدق'), knock(), .4); e0, e1, b = at(15, 'ينضرب'), at(15, 'ينضرب', end=True), at(15, 'والأشياء'); [add(e0 + i * .17, slam(), .42) for i in range(30) if e0 + i * .17 < e1 + .7 or e0 + i * .17 > b]; add(b, clatter(1.8, 24), .14)
     for u, c in (('الشباك', 1), ('الدرج', 0), ('الثلاجة', 0)): a = at(16, u) - .2; add(a, slam(), .5); add(a, clatter(1.0, 34, 500, 4200), .24); add(a, clatter(.7, 26, 3000, 9000) if c else whoosh(.5), .30 if c else .15)
@@ -89,6 +89,7 @@ else:
     [add(at(20, 'برا', k), whoosh(.45), .34) for k in (1, 2)]; add(at(20, 'المظلة'), boing(90), .16); add(at(20, 'وتمسك'), warm(5.2, (220, 277, 330)), .10)
     # 21-26
     [add(at(21) + .2 + i * .15, tock(), .22) for i in range(15)]; add(at(21, 'أغلى') - .1, shine(2, 590), .22)
+    add(at(21, 'والأشياء') - .05, creak(.35), .10); add(at(22, 'قطوك') - .1, creak(.35), .11)
     e = at(22, 'الباب', end=True); kn([e + .05, e + .3], .5); add(at(22, 'مواء', end=True) + .02, meow(), .24); add(at(22, 'طلع') - .05, wind(2.6), .10); add(at(22, 'ينط') + .1, whoosh(.6), .26); add(at(22, 'كأنه') - .1, purr(1.9), .20); add(at(22, 'كأنه') - .1, warm(1.9, (262, 330, 392)), .09)
     e = at(23, 'الباب', end=True); kn([e + .05, e + .28], .5); add(at(23, 'صاحبك') - .15, creak(.4), .11); [add(at(23, 'آخر') + i * .52, boing(130), .22) for i in range(3)]; add(at(23, 'تهاوشتوا'), rumble(1.5), .22)
     a, b = at(24, 'يعتذر') - .3, at(24, 'خمستعش') + .3; [add(a + (b - a) * i / 14, tock(), .26) for i in range(15)]; add(at(24), warm(4.6, (147, 175, 220)), .11)

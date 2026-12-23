@@ -1,5 +1,5 @@
 // Places with their light, as layers for film.js: ['img', name, {x,y,s,r,o}], ['svg', markup], ['mul'|'scr', css background, opacity].
-const K = require('./kit'), { W, H, INK, st, put, F, mix, cl, wob, line, op, glow, rng } = K, SIZE = require('./plates/size.json');
+const K = require('./kit'), { W, H, INK, st, put, F, mix, cl, ez, wob, line, op, glow, rng } = K, SIZE = require('./plates/size.json');
 const img = (n, o = {}) => ['img', n, o], svg = (s) => ['svg', s], place = (n) => img(n, { x: -240, y: -135 });
 const px = (x, y) => `${x + 240}px ${y + 135}px`;
 const LIGHT = {
@@ -31,10 +31,12 @@ function room({ time = 'morning', door = 0, out = '', behind = '', knocks = [], 
     svg(hands(HOUR[time]) + (under ? `<rect x="${D.x + 6}" y="872" width="${D.w - 12}" height="10" fill="#FFE7A8"/>` : '') + leaf(door, shakeAt(t, knocks)) + onDoor + (k ? K.knockLines(D.cx, 560, k) : '')), ...(back ? [svg(back)] : []),
     ...(heapL ? [img('heapL', { x: -150 - 700 * (1 - heapL), y: -60 + 300 * (1 - heapL) })] : []), ...(heapR ? [img('heapR', { x: 1160 + 700 * (1 - heapR), y: -60 + 300 * (1 - heapR) })] : []), ...lit(time, light)];
 }
+// Something comes in: the door opens (from time t0), it is seen standing outside, then it steps into the room.
+const enter = (q, t0, x, y, s, draw, s0 = .74) => { const o = ez(q, t0, t0 + .3), u = ez(q, t0 + .3, t0 + .62); return { door: o, behind: o < 1 ? draw(960, 872, s * s0) : '', front: o < 1 ? '' : draw(mix(960, x, u), mix(872, y, u) - 50 * Math.sin(u * 3.14), s * mix(s0, 1, u)) }; };
 const street = (time) => [svg(sky(time) + `<g fill="#fff" opacity=".8"><ellipse cx="1300" cy="210" rx="130" ry="34"/><ellipse cx="1390" cy="184" rx="80" ry="34"/><ellipse cx="1760" cy="330" rx="110" ry="26"/></g>`), place('street'), ...lit(time)];
 const other = (n, time = 'morning', back = '') => [svg(sky(time) + back), place(n), ['mul', LIGHT[time].mul, 1], ['scr', LIGHT[time].scr, .6]];
 const flat = (a, b, t = 0, c = '#fff') => [svg(`<defs><radialGradient id="ff" gradientUnits="userSpaceOnUse" cx="960" cy="540" r="1150"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></radialGradient></defs><rect x="-300" y="-200" width="2520" height="1480" fill="url(#ff)"/>` + K.rays(t, c))];
 // Shots inside one scene: [[from, fn(local time, length)], ...]. A shot too short to be read joins the one before it.
 const MIN = process.env.SHORT ? 1.35 : 1.1, calm = (list, dur) => { list = list.map((x) => [...x]); for (;;) { let k = -1, m = MIN; list.forEach((x, i) => { const l = (list[i + 1] ? list[i + 1][0] : dur) - x[0]; if (i && !x[2] && l < m) { m = l; k = i; } }); if (k < 0 || list.length < 2) return list; list.splice(k, 1); } };
 const shots = (t, dur, list) => { list = calm(list, dur); let i = list.length - 1; while (i > 0 && t < list[i][0]) i--; const a = list[i][0], b = list[i + 1] ? list[i + 1][0] : dur; return { ...list[i][1](t - a, b - a), cutT: t - a }; };
-module.exports = { hands, img, svg, place, LIGHT, lit, sky, D, leaf, OUT, shakeAt, ringAt, room, street, other, flat, shots, SIZE };
+module.exports = { enter, hands, img, svg, place, LIGHT, lit, sky, D, leaf, OUT, shakeAt, ringAt, room, street, other, flat, shots, SIZE };
