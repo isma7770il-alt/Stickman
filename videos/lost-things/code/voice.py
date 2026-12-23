@@ -50,6 +50,9 @@ for f, dur, scenes in json.load(open(V + f'/05-voiceover/{NAME}clips.json')):
         s = np.pad(s, (0, max(0, round(d * R) - len(s))))[:round(d * R)]; out.append(dict(n=n, start=round(t, 4), dur=round(d, 4), words=words)); tracks.append(s); t += d
 y = np.concatenate(tracks); rms = [np.sqrt((s[:len(s) // 1600 * 1600].reshape(-1, 1600) ** 2).mean(1)) for s in tracks]; ref = np.percentile(np.concatenate([r[r > .01] for r in rms]), 88)
 for s, r in zip(out, rms): s['mouth'] = [round(float(v), 2) for v in np.convolve(np.clip(r / ref, 0, 1), [.2, .6, .2], 'same')]
+for s, x in zip(out, tracks):  # a word marked after its own sound starts where the word before it ends
+    for p, q in zip(s['words'], s['words'][1:]):
+        if abs(x[int(q[1] * R):int(q[2] * R) + 1]).max() < .03 and q[1] - p[2] > .15: q[1] = p[2]; q[2] = max(q[1] + .3, q[2] - .2)
 json.dump(dict(scenes=out), open(f'{H}/{NAME}timing.json', 'w'), ensure_ascii=False)
 w = wave.open(f'{V}/output/{NAME}voice.wav', 'wb'); w.setnchannels(1); w.setsampwidth(2); w.setframerate(R); w.writeframes((np.clip(y, -1, 1) * 32767).astype(np.int16).tobytes())
 print(len(out), 'scenes', f'{int(t // 60)}:{t % 60:04.1f}', 'peak', round(float(abs(y).max()), 2)); print(' '.join(f"{s['n']}:{s['dur']:.1f}" for s in out))
