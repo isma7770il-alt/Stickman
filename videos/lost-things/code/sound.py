@@ -54,7 +54,7 @@ if NAME:
     add(at(8) + .1, creak(1.3), .12); add(at(8, 'جدتك') - .6, warm(3.6, (196, 247, 294, 392)), .24); add(at(8, 'جدتك') - .05, shine(2.4, 784), .22)
     add(at(9), warm(T[9]['dur'], (175, 220, 262)), .12); add(at(10), warm(T[10]['dur'], (196, 247, 294, 370)), .12)
     a = at(10, 'ومع'); [add(a + i * .16, shine(1.1, 880 + 90 * (i % 4)), .08) for i in range(9)]; add(at(10, 'فردة') - .1, shine(1.6, 740), .16); add(at(11, 'وش') - .1, pop(), .3); add(at(11, 'لك', end=True) + .15, shine(1.6, 880), .2)
-    e = at(6, 'الباب', end=True); kn([e + .02, e + .26], .5); add(at(6, 'وما') - .15, creak(.4), .10); e = at(6, 'ضحكة', end=True); add(e - .05, LAUGH, .62); add(at(6, 'ضحكتك') - .15, shine(1.8, 784), .14); add(at(6, 'ضحكتك'), warm(2.4, (262, 330, 392)), .10); steps(at(6, 'ضحكتك') + .55, at(6, 'ضحكتك') + 1.75, .2, .14)
+    e = at(6, 'الباب', end=True); kn([e + .02, e + .26], .5); add(at(6, 'وما') - .15, creak(.4), .10); e = at(6, 'ضحكة', end=True); add(e - .05, LAUGH, 1.1); add(at(6, 'ضحكتك') - .15, shine(1.8, 784), .14); add(at(6, 'ضحكتك'), warm(2.4, (262, 330, 392)), .10); steps(at(6, 'ضحكتك') + .55, at(6, 'ضحكتك') + 1.75, .2, .14)
 else:
     # the places
     for a, b in [(1, 3), (27, 32), (34, 36), (43, 43)]: d = end(b) - at(a); add(at(a), crickets(d), .010)
@@ -93,7 +93,7 @@ else:
     e = at(23, 'الباب', end=True); kn([e + .05, e + .28], .5); add(at(23, 'صاحبك') - .15, creak(.4), .11); [add(at(23, 'آخر') + i * .52, boing(130), .22) for i in range(3)]; add(at(23, 'تهاوشتوا'), rumble(1.5), .22)
     a, b = at(24, 'يعتذر') - .3, at(24, 'خمستعش') + .3; [add(a + (b - a) * i / 14, tock(), .26) for i in range(15)]; add(at(24), warm(4.6, (147, 175, 220)), .11)
     add(at(25, 'وتضحكون') + .1, shine(1.6, 784), .15); add(at(25, 'لين'), warm(2.6, (262, 330, 392)), .10)
-    e = at(26, 'الباب', end=True); kn([e + .08, e + .3], .5); e = at(26, 'ضحكة', end=True); add(e - .05, LAUGH, .62); steps(at(26, 'تدخل'), at(26, 'وكل'), .2, .14); a = at(26, 'وكل') - .1; [add(a + d, x, g) for d in (.55, 1.55, 2.6) for x, g in ((ding(990, 1.2), .16), (tick(), .3))]; add(end(26) - 1.2, LAUGH[:int(1.2 * R)] * np.linspace(1, 0, int(1.2 * R)), .3)
+    e = at(26, 'الباب', end=True); kn([e + .08, e + .3], .5); e = at(26, 'ضحكة', end=True); add(e - .05, LAUGH, 1.1); steps(at(26, 'تدخل'), at(26, 'وكل'), .2, .14); a = at(26, 'وكل') - .1; [add(a + d, x, g) for d in (.55, 1.55, 2.6) for x, g in ((ding(990, 1.2), .16), (tick(), .3))]; add(end(26) - 1.2, LAUGH[:int(1.2 * R)] * np.linspace(1, 0, int(1.2 * R)), .3)
     # 27-31: midnight. The ticking stops, and only the door is left
     [add(at(27) + i * .5, tock(), .34) for i in range(3)]; e = at(27, 'اثنعش', end=True); add(e, echo(ding(392, 1.6), .3, .4, 3), .40); add(at(27, 'كل') - .1, warm(3.2, (73, 110)), .16)
     add(at(28, 'تدخل') - .1, fade(band(rng.standard_normal(int(.7 * R)), 1500, 6000), .1, .3), .14); add(at(28, 'باقي') - .12, echo(ding(294, 1.4), .3, .4, 3), .26)

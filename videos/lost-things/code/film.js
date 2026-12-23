@@ -16,15 +16,17 @@ for (const s of T) { const find = (w, n) => { const m = s.words.filter((x) => ba
 // Who says what, from this word to that one [word, which time]. Everything else is the narrator, and mouths stay closed.
 const LINES = SHORT ? { 3: [['me', 'أنا', 'غني']], 5: [['salem', 'وحشتني', 'وحشتني']], 9: [['granny', 'حتى', 'السلامة']], 11: [['me', 'وأنت', 'لك']] } : { 4: [['me', 'وين', 'الأشياء']], 6: [['me', 'أكيد', 'الجيران']], 10: [['me', 'يلا', 'بعد']], 13: [['me', 'أنا', 'غني']], 19: [['me', 'خلاص', 'الزايد']], 25: [['salem', 'كانت', 'جزاء'], ['me', 'ما', 'جزاء', 1, 2]], 32: [['granny', 'كبرت', 'يأكلونك']], 34: [['me', 'جدتي', 'مني'], ['granny', 'أنا', 'أنا', 1, 3]], 35: [['me', 'وش', 'هو'], ['granny', 'رحت', 'السلامة']], 37: [['salem', 'دق', 'تغير']], 38: [['me', 'لا', 'تروحين'], ['granny', 'اللي', 'حطيته']], 39: [['granny', 'مع', 'ولدي']], 42: [['salem', 'ألو', 'ألو'], ['me', 'سالم', 'جزاء']], 43: [['me', 'لو', 'التعليقات']] };
 for (const s of T) s.lines = (LINES[s.n] || []).map(([who, a, b, i = 1, k = 1]) => [who, s.at(a, i), s.at.end(b, k)]);
-const caption = (s, t) => { const c = s.caps.find((x) => t >= x.t && t < x.end); return c ? SHORT ? put(540, 1500, .9 + .1 * cl((t - c.t) / .1), 0, txt(0, 0, Math.min(92, 1760 / c.text.length), c.text, '#fff', 28)) : put(960, 1012, .92 + .08 * cl((t - c.t) / .1), 0, txt(0, 0, 64, c.text, '#fff', 20)) : ''; };
+// A whispered word still opens the mouth: each word is lifted to its own peak.
+for (const s of T) s.say = (t) => { const m = (x) => s.mouth[Math.round(x * 30)] || 0, w = s.words.find(([, a, b]) => t >= a - .04 && t <= b + .04); if (!w) return m(t); let p = 0; for (let x = w[1]; x <= w[2]; x += 1 / 30) p = Math.max(p, m(x)); return p > .02 && p < .55 ? m(t) * .55 / p : m(t); };
+const caption = (s, t, pad) => { const c = s.caps.find((x) => t >= x.t && t < x.end); return c ? SHORT ? (pad ? `<rect x="${540 - c.text.length * 24 - 60}" y="1412" width="${c.text.length * 48 + 120}" height="132" rx="44" fill="#2E2350" opacity=".82"/>` : '') + put(540, 1500, .9 + .1 * cl((t - c.t) / .1), 0, txt(0, 0, Math.min(92, 1760 / c.text.length), c.text, '#fff', 28)) : put(960, 1012, .92 + .08 * cl((t - c.t) / .1), 0, txt(0, 0, 64, c.text, '#fff', 20)) : ''; };
 function frame(time) {
-  const s = T.findLast((x) => x.start <= time + 1e-6) || T[0], t = time - s.start, l = s.lines.find(([, a, b]) => t >= a - .04 && t <= b + .03), v = l ? s.mouth[Math.round(t * 30)] || 0 : 0;
+  const s = T.findLast((x) => x.start <= time + 1e-6) || T[0], t = time - s.start, l = s.lines.find(([, a, b]) => t >= a - .04 && t <= b + .03), v = l ? s.say(t) : 0;
   setNow(time); setTalk(l && l[0] === 'me' ? v : 0); setOther(l && l[0] !== 'me' ? l[0] : '', v);
   const f = SCENES[s.n](t, s.dur, s.at), c = { x: 960, y: 540, z: 1, r: 0, ...f.cam }, ct = f.cutT ?? t;
   c.z *= 1.035 + .007 * ct; c.x += wob(time, .13, 4); c.y += wob(time, .19, 3, 1);
   // Keep the camera inside the drawn place.
   if (SHORT) c.z = Math.max(c.z, f.free ? 1.36 : 1.5); const hw = W / 2 / c.z, hh = H / 2 / c.z; if (!f.free) { c.x = cl(c.x, -225 + hw, 2145 - hw); c.y = cl(c.y, -122 + hh, (SHORT && !f.full ? 1650 : 1202) - hh); }
-  return { cam: `translate(${W / 2}px,${H / 2}px) rotate(${c.r}deg) scale(${c.z}) translate(${-c.x}px,${-c.y}px)`, L: f.L, ct, over: (f.over || '') + (f.nocap ? '' : caption(s, t)) };
+  return { cam: `translate(${W / 2}px,${H / 2}px) rotate(${c.r}deg) scale(${c.z}) translate(${-c.x}px,${-c.y}px)`, L: f.L, ct, over: (f.over || '') + (f.nocap ? '' : caption(s, t, f.pad)) };
 }
 const IMGS = Object.keys(SIZE), CSS = 'position:absolute;left:0;top:0;transform-origin:0 0;';
 async function open(b) {
