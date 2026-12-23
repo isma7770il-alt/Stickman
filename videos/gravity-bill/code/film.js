@@ -4,7 +4,7 @@
 const path = require('path'), fs = require('fs'), os = require('os'), { spawn, execFileSync } = require('child_process');
 const { chromium } = require('playwright');
 const { setNow, setTalk } = require('../../karak-power/code/lib');
-const { W, H, DEFS, cl, wob, put, txt } = require('./film-kit');
+const { setOther, W, H, DEFS, cl, wob, put, txt } = require('./film-kit');
 const PART = process.argv[2], SCENES = require(`./film-part${PART}`), FPS = 60, NS = Object.keys(SCENES).map(Number);
 const T = require('./film-timing.json').scenes.filter((s) => NS.includes(s.n)), T0 = T[0].start; T.forEach((s) => { s.start -= T0; });
 const b64 = (f) => fs.readFileSync(path.resolve(__dirname, f)).toString('base64');
@@ -19,12 +19,16 @@ for (const s of T) { s.at = (w, n = 1) => { const m = s.words.filter((x) => bare
   s.caps = s.caps.map((k, i) => ({ t: k[0][1] - .05, end: s.caps[i + 1] ? s.caps[i + 1][0][1] - .05 : k.at(-1)[2] + .3, text: k.map((x) => x[0]).join(' ').replace(/[.،:]+$/, '') })); }
 // Stiko's own lines, from this word to the end of that one. Everything else is told about him, with his mouth closed.
 const SPEAK = { 3: [['تعال', 'للبداية']], 6: [['خلني', 'لك']], 12: [['بسيطة', 'أسبح']], 16: [['أنا', 'فوق'], ['لا', 'فوق', 2]], 17: [['ما', 'عندي']], 22: [['أنا', 'المقلوبة']], 40: [['ليش', 'تعرفوني']], 43: [['أوعدك', 'عليها']], 53: [['الأخير', 'الأخير']], 55: [['لحظة', 'دفعت']], 56: [['طيب', 'ببلاش']], 65: [['ادفع', 'ادفع'], ['كيف', 'معك']], 68: [['وعدتك', 'تركضين']], 78: [['لو', 'يخلص']] };
+// Everyone else's lines: who, from this word to that one, and which time each word is said.
+const OTHERS = { 6: [['boss', 'الجاذبية', 'الأرض']], 11: [['duck', 'ويك', 'ويك']], 16: [['man', 'وينك', 'وينك'], ['man', 'ترقيت', 'ترقيت']], 17: [['man', 'يا', 'طيران'], ['man', 'أجل', 'الشباك']], 21: [['man', 'صباح', 'الخير']], 22: [['man', 'عمي', 'مقلوب'], ['man', 'أمي', 'فاتورتك']], 29: [['jaber', 'ما', 'بكاب']], 30: [['jaber', 'اربط', 'ماسكها']], 34: [['rich', 'آسف', 'طايرين']], 40: [['elder', 'يا', 'بعض']], 41: [['noura', 'أنا', 'كيف']], 53: [['man', 'أي', 'دور'], ['man', 'واضح', 'واضح']], 54: [['boss', 'تأخرت', 'ريال']], 56: [['boss', 'الباقة', 'علي'], ['boss', 'عشان', 'الباقة', 1, 2]], 60: [['boss', 'لا', 'بيصير']], 65: [['boss', 'فيه', 'بريال'], ['boss', 'ما', 'معي'], ['boss', 'كله', 'أقساط']], 68: [['noura', 'بترجع', 'بترجع']], 76: [['duck', 'ويك', 'ويك']] };
 const MOUTH = fs.existsSync(path.join(__dirname, 'film-mouth.json')) ? require('./film-mouth.json') : {};
 for (const s of T) s.talk = (SPEAK[s.n] || []).map(([a, b, k = 1]) => [s.at(a), s.words.filter((x) => bare(x[0]) === bare(b))[k - 1][2]]);
+for (const s of T) s.other = (OTHERS[s.n] || []).map(([who, a, b, i = 1, k = 1]) => { const z = s.words.filter((x) => bare(x[0]) === bare(b))[k - 1]; if (!z) throw new Error(`scene ${s.n}: no word ${b}`); return [who, s.at(a, i), z[2]]; });
 const talk = (s, t) => s.talk.some(([a, b]) => t >= a - .03 && t <= b + .03) ? (MOUTH[s.n] || [])[Math.round(t * 30)] || 0 : 0;
 const caption = (s, t) => { const c = s.caps.find((x) => t >= x.t && t < x.end); return c ? put(960, 1010, .92 + .08 * cl((t - c.t) / .1), 0, txt(0, 0, 66, c.text, '#fff', 20)) : ''; };
 function frame(time) {
   let i = T.findIndex((s) => time < s.start + s.dur); if (i < 0) i = T.length - 1; const s = T[i], t = time - s.start; setNow(time); setTalk(talk(s, t));
+  const o = s.other.find(([, a, b]) => t >= a - .1 && t <= b + .03); setOther(o ? o[0] : '', o ? (MOUTH[s.n] || [])[Math.round(t * 30)] || 0 : 0);
   const f = SCENES[s.n](t, s.dur, s.at), c = { x: 960, y: 540, z: 1, r: 0, ...f.cam };
   // The camera never stops: a slow push, a light float, and a small punch at every cut.
   c.z *= 1.03 + .006 * t + (f.soft ? 0 : .05 * (1 - cl(t / .28)) ** 2); c.x += wob(time, .31, 9); c.y += wob(time, .43, 6, 1); c.r += wob(time, .23, .3, 2);
