@@ -1,5 +1,6 @@
 // The episode's thumbnail (1280x720) and the Short's cover (1080x1920).
 // Usage: node draw-thumbnail.js OUT.png        node draw-thumbnail.js OUT.png tall
+//        node draw-thumbnail.js OUT.png short     1280x720 for the Short in YouTube Studio
 const fs = require('fs'), path = require('path'), { chromium } = require('playwright');
 const { C, S, W, H, line, stiko, put, txt, duck, rect, noura, night, DEFS, rng } = require('./film-kit');
 const { FACES, FACE_PARTS } = require('../../karak-power/code/lib');
@@ -25,8 +26,11 @@ const flying = put(1775, 190, .78, 0, noura({ face: 'chatter', hL: [-120, -20], 
 const tall = `<g transform="translate(${540 - MX * 1.02} ${1010 - MY * 1.02}) scale(1.02)">${fire}${moon}</g>` + Array.from({ length: 22 }, () => `<path d="M${r() * 1080} ${r() * 1500} v${70 + r() * 150}" stroke="#FFD9A0" stroke-width="${5 + r() * 6}" stroke-linecap="round" opacity=".55"/>`).join('');
 const tallFront = put(540, 860, 1.85, 0, stiko({ pose: 'armsUp', face: 'scream', mute: true }) + sweat) + put(925, 730, .76, 0, noura({ face: 'chatter', hL: [-120, -20], hR: [120, -30] })) + put(165, 1330, 1.2, 0, duck) + put(880, 1340, .92, -14, car) +
   put(540, 290, 1, 0, txt(0, 0, 218, 'الجاذبية', '#fff', 48) + txt(0, 250, 212, 'انقطعت؟!', '#FFD43B', 48));
+// The Short's own picture in YouTube Studio: all of this, because of a duck?
+const shortFront = put(1390, 400, 2.2, 0, stiko({ pose: 'pointBack', face: 'scream', mute: true, arms: { R: { s: [50, 114], c: [104, 86], h: [118, 8], back: true } } }) + sweat) + put(1748, 800, .8, -14, car) +
+  put(420, 830, 2.45, 0, duck) + put(850, 890, 1, 0, `<circle r="122" fill="#E23B2E" ${S} stroke-width="14"/>` + txt(0, 14, 138, '٥') + txt(0, 74, 56, 'ريالات')) + put(480, 250, 1, 0, txt(0, 0, 205, 'كل هذا', '#fff', 46) + txt(5, 235, 164, 'عشان بطة؟!', '#FFD43B', 44));
 (async () => { const T = shape === 'tall', w = T ? 1080 : 1280, h = T ? 1920 : 720, b = await chromium.launch(), p = await b.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 1 }), L = `position:absolute;left:0;top:0;width:${w}px;height:${h}px`, svg = (x) => `<svg style="${L}" viewBox="0 0 ${T ? w : W} ${T ? h : H}" direction="rtl">${x}</svg>`;
   await p.setContent(`<style>@font-face{font-family:Cairo;src:url(data:font/woff2;base64,${b64('../../../fonts/Cairo-Variable.woff2')})}*{margin:0}body{overflow:hidden}text{font-family:Cairo}</style>` +
     svg(`<defs><radialGradient id="hot"><stop offset=".35" stop-color="#FF8A4A"/><stop offset="1" stop-color="#D8321F"/></radialGradient><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#12103A"/><stop offset=".7" stop-color="#3A1B52"/><stop offset="1" stop-color="#8A2B45"/></linearGradient></defs><rect width="${W}" height="${T ? h : H}" fill="url(#sky)"/>${T ? tall : fire + moon + streaks}`) +
-    `<img style="${L};top:${T ? 420 : 122}px" src="data:image/png;base64,${b64(`places-${T ? 'tall' : 'wide'}/moon.png`)}">` + svg(DEFS + (T ? tallFront : flying + hero + title + alert)));
+    `<img style="${L};top:${T ? 420 : 122}px" src="data:image/png;base64,${b64(`places-${T ? 'tall' : 'wide'}/moon.png`)}">` + svg(DEFS + (T ? tallFront : shape === 'short' ? shortFront : flying + hero + title + alert)));
   await p.evaluate(() => Promise.all([document.fonts.load('900 40px Cairo', 'ا'), ...[...document.images].map((i) => i.decode())])); await p.screenshot({ path: out }); await b.close(); })();
