@@ -5,7 +5,7 @@ const px = (x, y) => `${x + 240}px ${y + 135}px`;
 const LIGHT = {
   morning: { sky: ['#8FD3F5', '#DDF3FA'], mul: 'linear-gradient(#FFF8EA,#F6E3DC)', scr: `radial-gradient(circle at ${px(280, 380)},rgba(255,232,170,.55),rgba(255,214,140,0) 900px)` },
   afternoon: { sky: ['#F9C97A', '#FBE6B4'], mul: 'linear-gradient(#FFE2B4,#E8B39C)', scr: `radial-gradient(circle at ${px(280, 380)},rgba(255,190,90,.6),rgba(255,170,90,0) 1000px)` },
-  sunset: { sky: ['#E8788A', '#F9B27A'], mul: 'linear-gradient(#EDB2A0,#9C7AB0)', scr: `radial-gradient(circle at ${px(280, 380)},rgba(255,140,90,.55),rgba(255,120,90,0) 900px)` },
+  sunset: { sky: ['#F08E86', '#FFC98C'], mul: 'linear-gradient(#F6CDB2,#B394C2)', scr: `radial-gradient(circle at ${px(280, 380)},rgba(255,140,90,.55),rgba(255,120,90,0) 900px)` },
   night: { sky: ['#141A44', '#33407E'], mul: `radial-gradient(circle at ${px(960, 760)},#D9B6B0 0,#8C74AE 420px,#4A4284 900px,#2B2760 1500px)`, scr: `radial-gradient(ellipse 620px 300px at ${px(960, 885)},rgba(255,206,120,.5),rgba(255,180,90,0))` },
   gold: { sky: ['#141A44', '#33407E'], mul: `radial-gradient(circle at ${px(960, 700)},#FFF3DC 0,#E0B0A8 480px,#8068A8 1000px,#3E3878 1650px)`, scr: `radial-gradient(circle at ${px(960, 640)},rgba(255,214,130,.8),rgba(255,176,84,.35) 420px,rgba(255,160,80,0) 1050px)` },
   dawn: { sky: ['#8E86C8', '#F6B49A'], mul: 'linear-gradient(#C9B4DE,#E9B7AC)', scr: `radial-gradient(circle at ${px(280, 380)},rgba(255,190,160,.55),rgba(255,170,150,0) 1000px)` },
@@ -24,7 +24,7 @@ const OUT = { // what is seen through the open door
 };
 // Knocks: how far the door jumps now, for knocks at these times.
 const shakeAt = (t, ks, a = 7) => ks.reduce((s, k) => t >= k && t < k + .22 ? s + a * Math.sin((t - k) * 70) * (1 - (t - k) / .22) : s, 0), ringAt = (t, ks) => ks.reduce((s, k) => t >= k && t < k + .3 ? Math.max(s, 1 - (t - k) / .3) : s, 0);
-const HOUR = { morning: 8, afternoon: 4, sunset: 6.5, night: 11.97, gold: 12.05, dawn: 5, sunrise: 6 }, hands = (h, x = 621, y = 420, s = 1) => put(x, y, s, 0, `<path d="M0 0 V-36" ${st(11)} transform="rotate(${F(h * 30)})"/><path d="M0 0 V-54" ${st(6)} transform="rotate(${F(h * 360 % 360)})"/><circle r="7" fill="#E8453C"/>`);
+const HOUR = { morning: 8, afternoon: 4, sunset: 6.5, night: 11.97, gold: 12.05, dawn: 5, sunrise: 6 }, hands = (h, x = 960, y = 200, s = 1) => put(x, y, s, 0, `<path d="M0 0 V-36" ${st(11)} transform="rotate(${F(h * 30)})"/><path d="M0 0 V-54" ${st(6)} transform="rotate(${F(h * 360 % 360)})"/><circle r="7" fill="#E8453C"/>`);
 function room({ time = 'morning', door = 0, out = '', behind = '', knocks = [], t = 0, heapL = 0, heapR = 0, back = '', light = 1, under = 0, onDoor = '' } = {}) {
   const o = out || (time === 'gold' ? 'gold' : time === 'night' ? 'night' : 'day'), k = ringAt(t, knocks);
   return [svg(sky(time) + (time === 'night' || time === 'gold' ? `<circle cx="360" cy="320" r="34" fill="#F6EBC0"/>` : time === 'sunrise' || time === 'dawn' ? `<circle cx="290" cy="${time === 'dawn' ? 540 : 430}" r="60" fill="#FFF6D0"/>` : `<g fill="#fff" opacity=".9"><ellipse cx="230" cy="330" rx="56" ry="20"/><ellipse cx="380" cy="450" rx="46" ry="16"/></g>`) + (door > 0 ? OUT[o](time) + behind : '')), place('room'),
