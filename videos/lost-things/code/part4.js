@@ -36,7 +36,7 @@ module.exports = {
   36: (t, d, at) => { const a = at('راسك') - .1, b = at('والبيت') - .1; return shots(t, d, [
     [0, (q) => ({ L: [...warmRoom({ t, ...heaps }), svg(glow(1000, 800, 760, .35) + lap(t) + dust(t, 40))], cam: { x: 960, y: 780, z: 1.35 }, soft: 1 })],
     [a, (q, l) => ({ L: [...warmRoom({ t, ...heaps }), svg(glow(1000, 800, 760, .35) + lap(t) + dust(t, 40))], cam: { x: mix(960, 1220, ez(q, l * .5, l * .8)), y: 740, z: 1.62 }, soft: 1 })],
-    [b, (q, l) => ({ L: [...warmRoom({ t, ...heaps }), svg(glow(1000, 800, 760, .35) + lap(t)), img('few', { x: 140, y: 880, s: .8 }), img('few', { x: 1400, y: 900, s: .8 }), svg(dust(t, 80))], cam: { x: 960, y: mix(800, 590, ez(q, 0, l)), z: mix(1.6, 1, ez(q, 0, l)) }, soft: 1 })]]); },
+    [b, (q, l) => ({ L: [...warmRoom({ t, ...heaps }), svg(glow(1000, 800, 760, .35) + lap(t)), img('few', { x: 140, y: 880, s: .8 }), svg(dust(t, 80))], cam: { x: 960, y: mix(800, 590, ez(q, 0, l)), z: mix(1.6, 1, ez(q, 0, l)) }, soft: 1 })]]); },
   37: (t, d, at) => { const a = at('الأقلام') - .1, b = at('والكور') - .1, c = at('وسالم') - .05, h = 1 - .55 * ez(t, a, c); return shots(t, d, [
     [0, (q) => ({ L: [...room({ time: 'dawn', t, ...heaps }), svg(me(1040, 1000, 1.1, { turn: -.8, face: 'worried', pose: 'down' }, 'rL') + granny(1300, 1000, 1.1, { arms: 'hold', look: -1 }, 'rL') + dust(t, 50))], cam: { x: mix(700, 900, ez(q, 0, 1)), y: 650, z: 1.35 }, soft: 1 })],
     [a, (q) => ({ L: [...room({ time: 'dawn', t, heapL: h, heapR: h }), svg(toLight(q, 4, 46, ['pencil', 'pen'], 300, 1620, 760, 1010, .25, 1.3) + dust(t, 60, 5, '#FFF3C4', 3))], cam: { y: 700, z: 1.3 } })],

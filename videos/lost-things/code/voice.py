@@ -32,9 +32,12 @@ def calm(x, scenes, keep=.30):
 KEEP = {3: .9, 37: .9, 30: 1.3, 31: 1.3, 35: 1.6, 36: 1.2, 39: 1.4, 40: 1.0, 43: 1.8, 27: 1.0}; POST = {n: p if SHORT else KEEP.get(n, round(p * .5, 2)) for n, p in POST.items()}
 if not SHORT:
     GAP = {n: {w: round(g * (.9 if w in ('يدق.', 'يدق!', 'ضحكة.', 'سنة.', 'عشانها:') or w.startswith('الباب') else .5), 2) for w, g in d.items() if (n, w) not in ((20, 'برا.'), (6, 'الباب.'), (43, 'الليلة…'))} for n, d in GAP.items()}
+if not SHORT: GAP[20] = {'برا.#': .5}
 for f, dur, scenes in json.load(open(V + f'/05-voiceover/{NAME}clips.json')):
     x, scenes = calm(load(f), scenes); e = np.convolve(x ** 2, np.ones(480) / 480, 'same')
     quiet = lambda a, b: (int(a * R) + int(np.argmin(e[int(a * R):max(int(b * R), int(a * R) + 1)]))) / R  # cut where nobody is speaking
+    for n, ws in scenes:  # the second «برا.» of scene 20 is held, so the umbrella has time to fly out
+        if n == 20 and not SHORT: [w for w in ws if w[0] == 'برا.'][1][0] = 'برا.#'
     flat = [(n, w) for n, ws in scenes for w in ws]; cuts = [0.0]
     for (n, a), (m, b) in zip(flat, flat[1:]): cuts.append(quiet(a[2] - .06, b[1] + .06))
     cuts.append(len(x) / R); i = 0
@@ -44,7 +47,7 @@ for f, dur, scenes in json.load(open(V + f'/05-voiceover/{NAME}clips.json')):
             k = j
             while k < len(ws) - 1 and ws[k][0] not in GAP.get(n, {}): k += 1
             a, b = cuts[i + j], cuts[i + k + 1]; p = x[int(a * R):int(b * R)].copy(); q = int(.02 * R); p[:q] *= np.linspace(0, 1, q); p[-q:] *= np.linspace(1, 0, q)
-            words += [[w, round(c - a + pos, 3), round(d - a + pos, 3)] for w, c, d in ws[j:k + 1]]; g = GAP.get(n, {}).get(ws[k][0], 0) if k < len(ws) - 1 else 0
+            words += [[w.rstrip('#'), round(c - a + pos, 3), round(d - a + pos, 3)] for w, c, d in ws[j:k + 1]]; g = GAP.get(n, {}).get(ws[k][0], 0) if k < len(ws) - 1 else 0
             s += [p, np.zeros(int(g * R))]; pos += (len(p) + len(s[-1])) / R; j = k + 1
         i += len(ws); s = np.concatenate(s); d = round((max(words[-1][2], len(s) / R) + TAIL + POST.get(n, 0)) * 30) / 30
         s = np.pad(s, (0, max(0, round(d * R) - len(s))))[:round(d * R)]; out.append(dict(n=n, start=round(t, 4), dur=round(d, 4), words=words)); tracks.append(s); t += d
