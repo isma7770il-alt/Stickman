@@ -1,10 +1,10 @@
 """Sound effects for the episode, made from scratch (no music, no samples), under the voice.
 Reads timing.json and cuts.json, output/voice.wav; writes output/mix.wav. Usage: python sound.py [short]"""
-import json, os, sys, wave, numpy as np
+import subprocess, json, os, sys, wave, numpy as np
 H = os.path.dirname(os.path.abspath(__file__)); V = os.path.dirname(H); sys.path.insert(0, V + '/../gravity-bill/code')
 from sfx import *
 NAME = 'short-' if sys.argv[1:] == ['short'] else ''
-T = {s['n']: s for s in json.load(open(H + f'/{NAME}timing.json'))['scenes']}; CUTS = json.load(open(H + f'/{NAME}cuts.json'))
+T = {s['n']: s for s in json.load(open(H + f'/{NAME}timing.json'))['scenes']}
 w = wave.open(V + f'/output/{NAME}voice.wav'); v = np.frombuffer(w.readframes(w.getnframes()), np.int16) / 32768; fx = np.zeros(len(v) + R * 3)
 import re
 bare = lambda x: re.sub('[^\u0621-\u064a]', '', x)
@@ -21,11 +21,8 @@ def shine(d=2.2, base=660, up=1): t = tt(d); return sum(np.where(t > i * .09, np
 def warm(d, f=(196, 247, 294, 392)): t = tt(d); return fade(sum(np.sin(2 * np.pi * q * t + i) * (.7 + .3 * np.sin(2 * np.pi * (.17 + .05 * i) * t + i)) for i, q in enumerate(f)) / 4, min(1.4, d * .4), min(1.8, d * .4))
 def meow(): t = tt(.75); f = np.interp(t, [0, .15, .4, .75], [430, 760, 700, 420]); p = 2 * np.pi * np.cumsum(f * (1 + .01 * np.sin(2 * np.pi * 7 * t))) / R; o = np.interp(t, [0, .2, .5, .75], [.2, 1, .7, .1]); return fade((np.sin(p) + o * .7 * np.sin(2 * p) + o * .45 * np.sin(3 * p) + .2 * np.sin(4 * p)) * .5, .06, .2)
 def purr(d): t = tt(d); return fade(band(rng.standard_normal(len(t)), 40, 260) * (.5 + .5 * np.sin(2 * np.pi * 24 * t)) * (.7 + .3 * np.sin(2 * np.pi * .7 * t)), .4, .5)
-def giggle(): # a child's laugh: short bright syllables, falling
-    out = np.zeros(int(1.5 * R))
-    for i in range(6):
-        t = tt(.13); f = (620 - 34 * i) * (1 + .22 * np.sin(np.pi * t / .13)); p = 2 * np.pi * np.cumsum(f) / R; x = sum(np.sin(k * p) * a for k, a in [(1, 1), (2, .8), (3, .35), (4, .22), (5, .1)]) * np.sin(np.pi * t / .13) ** .7 + .25 * band(rng.standard_normal(len(t)), 1200, 5000) * np.exp(-t * 40); a = int(i * .19 * R); out[a:a + len(x)] += x * (1 - .09 * i)
-    return echo(out * .5, .09, .3, 5)
+# His own laugh, recorded by the narrator and lifted to a child's height.
+LAUGH = np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', V + '/05-voiceover/audio/laugh.mp3', '-ac', '1', '-af', f'silenceremove=start_periods=1:start_threshold=-45dB,asetrate={int(44100 * 1.32)},aresample={R}', '-f', 's16le', '-'], capture_output=True, check=True).stdout, np.int16) / 32768; LAUGH = LAUGH / abs(LAUGH).max() * .6
 def birds(d): x = np.zeros(int(d * R)); r = np.random.default_rng(5); [x.__setitem__(slice(a, a + len(y)), x[a:a + len(y)] + y * g) for a, y, g in [(int(r.uniform(0, d - .4) * R), (lambda t, f: np.sin(2 * np.pi * (f * t + 260 * np.sin(2 * np.pi * 11 * t) / 22)) * np.sin(np.pi * t / .16) ** 2)(tt(.16), r.uniform(2600, 4200)), r.uniform(.3, 1)) for _ in range(int(d * 2.4))]]; return x
 def crickets(d): t = tt(d); return fade(np.sin(2 * np.pi * 4300 * t) * np.clip(np.sin(2 * np.pi * 19 * t), 0, 1) * (np.sin(2 * np.pi * .8 * t) > .1), .3, .3)
 def sizzle(d): t = tt(d); return fade(band(rng.standard_normal(len(t)), 2500, 9000) * (.6 + .4 * band(rng.standard_normal(len(t)), .5, 9)), .1, .3)
@@ -43,26 +40,22 @@ kn = lambda ts, g=.55, p=1.0: [add(t, echo(knock(p * (1 + .03 * (i % 2))), .05, 
 end = lambda n: T[n]['start'] + T[n]['dur']
 if NAME:
     # the Short
-    for n, t in CUTS:
-        if n not in (1, 6, 7, 8): add(t - .12, whoosh(.34), .09)
-    add(0, crickets(end(1)), .010); add(at(6, 'وفجأة'), crickets(end(8) - at(6, 'وفجأة')), .010); add(at(2), birds(T[2]['dur']), .012); add(at(9, 'إلا'), birds(end(10) - at(9, 'إلا')), .026)
-    e = at(1, 'يدق', end=True); kn([.06, .34, e + .06, e + .3], .6); add(at(1), rumble(T[1]['dur']), .10); add(at(1, 'واللي') - .1, warm(2.8, (98, 116, 147)), .16)
-    kn([at(2) + .35, at(2) + .6], .4); add(at(2, 'تفتح'), creak(.45), .12); add(at(2, 'فردة') - .1, shine(1.8, 740), .26)
-    add(at(3) + .05, clatter(1.4, 60, 900, 5200), .24); add(at(3, 'وسماعة') - .06, pop(), .45); add(at(3, 'وخمسين') - .05, shine(1.6, 880), .26); add(at(3, 'تقول'), clatter(1.6, 30, 2600, 7200), .16); [add(at(3, 'تقول') + i * .33, boing(150 + 60 * (i % 2)), .2) for i in range(5)]
-    [add(at(4) + .1 + i * .17, slam(), .4) for i in range(5)]
-    for u, c in (('الشباك', 1), ('الدرج', 0), ('الثلاجة', 0)): a = at(4, u) - .2; add(a, slam(), .5); add(a, clatter(.9, 34, 500, 4200), .24); add(a, clatter(.6, 26, 3000, 9000) if c else whoosh(.5), .30 if c else .15)
-    add(at(4, 'كل'), clatter(2.2, 50, 300, 2400), .20); add(at(4, 'رجع') - .05, beat(), .9); add(at(4, 'رجع') - .05, shine(1.4, 660), .2)
+    add(0, crickets(end(1)), .010); add(at(7, 'وفجأة'), crickets(end(9) - at(7, 'وفجأة')), .010); add(at(2), birds(T[2]['dur']), .012); add(at(10, 'إلا'), birds(end(11) - at(10, 'إلا')), .026)
+    e = at(1, 'يدق', end=True); kn([.05, .32, e - .1, e + .16], .6); add(at(1), rumble(T[1]['dur']), .10); add(at(1, 'واللي') - .1, warm(2.8, (98, 116, 147)), .16)
+    kn([at(2) + .2, at(2) + .45], .4); add(at(2, 'تفتح'), creak(.45), .12); add(at(2, 'فردة') - .1, shine(1.8, 740), .26)
+    add(at(3) + .05, clatter(1.2, 24, 900, 4200), .16); add(at(3, 'وسماعة') - .06, pop(), .45); add(at(3, 'وخمسين') - .05, shine(1.6, 880), .26); add(at(3, 'تقول'), clatter(1.6, 30, 2600, 7200), .16); [add(at(3, 'تقول') + i * .33, boing(150 + 60 * (i % 2)), .2) for i in range(5)]
+    kn([at(4) + x for x in (.1, .3, .5, .7)], .5)
+    for u, c in (('الشباك', 1), ('الدرج', 0), ('الثلاجة', 0)): a = at(4, u) - .2; add(a, slam(), .35); add(a, clatter(.8, 12, 500, 3200), .16); add(a, clatter(.6, 26, 3000, 9000) if c else whoosh(.5), .30 if c else .12)
+    add(at(4, 'كل'), clatter(1.4, 22, 300, 1900), .16); add(at(4, 'رجع') - .05, beat(), .9); add(at(4, 'رجع') - .05, shine(1.4, 660), .2)
     add(at(5, 'قطوك') - .1, meow(), .10); add(at(5, 'حتى'), purr(1.5), .15); add(at(5, 'وحتى') - .1, creak(.4), .10); add(at(5, 'وحشتني') - .1, warm(1.9, (262, 330, 392)), .12)
-    add(at(6), clatter(1.4, 30, 300, 2200), .14); add(at(6, 'وفجأة') - .05, echo(ding(294, 1.4), .3, .4, 3), .24); a = at(6, 'سكون') + .1
-    while a < end(6) - .3: add(a, beat(), .7); add(a + .17, beat(), .42); a += .66
-    add(at(6, 'ودقة') - .32, echo(knock(1.25, 1), .09, .35, 5), .55)
-    add(at(7) + .1, creak(1.3), .12); add(at(7, 'جدتك') - .6, warm(3.6, (196, 247, 294, 392)), .24); add(at(7, 'جدتك') - .05, shine(2.4, 784), .22)
-    add(at(8), warm(T[8]['dur'], (175, 220, 262)), .12); add(at(9), warm(T[9]['dur'], (196, 247, 294, 370)), .12)
-    a = at(9, 'ومع'); [add(a + i * .16, shine(1.1, 880 + 90 * (i % 4)), .08) for i in range(9)]; add(at(9, 'فردة') - .1, shine(1.6, 740), .16); add(at(10, 'وش') - .1, pop(), .3); add(at(10, 'لك', end=True) + .15, shine(1.6, 880), .2)
+    add(at(7), clatter(1.4, 30, 300, 2200), .14); add(at(7, 'وفجأة') - .05, echo(ding(294, 1.4), .3, .4, 3), .24); a = at(7, 'سكون') + .1
+    while a < end(7) - .3: add(a, beat(), .7); add(a + .17, beat(), .42); a += .66
+    add(at(7, 'ودقة') - .32, echo(knock(1.25, 1), .09, .35, 5), .55)
+    add(at(8) + .1, creak(1.3), .12); add(at(8, 'جدتك') - .6, warm(3.6, (196, 247, 294, 392)), .24); add(at(8, 'جدتك') - .05, shine(2.4, 784), .22)
+    add(at(9), warm(T[9]['dur'], (175, 220, 262)), .12); add(at(10), warm(T[10]['dur'], (196, 247, 294, 370)), .12)
+    a = at(10, 'ومع'); [add(a + i * .16, shine(1.1, 880 + 90 * (i % 4)), .08) for i in range(9)]; add(at(10, 'فردة') - .1, shine(1.6, 740), .16); add(at(11, 'وش') - .1, pop(), .3); add(at(11, 'لك', end=True) + .15, shine(1.6, 880), .2)
+    e = at(6, 'الباب', end=True); kn([e + .02, e + .26], .5); add(at(6, 'وما') - .15, creak(.4), .10); e = at(6, 'ضحكة', end=True); add(e - .05, LAUGH, .62); add(at(6, 'ضحكتك') - .15, shine(1.8, 784), .14); add(at(6, 'ضحكتك'), warm(2.4, (262, 330, 392)), .10); steps(at(6, 'ضحكتك') + .55, at(6, 'ضحكتك') + 1.75, .2, .14)
 else:
-    # every cut inside a scene has a light brush of air; the quiet scenes have none
-    for n, t in CUTS:
-        if n not in (1, 2, 28, 29, 30, 31, 34, 35, 36, 38, 39): add(t - .12, whoosh(.34), .07)
     # the places
     for a, b in [(1, 3), (27, 32), (34, 36), (43, 43)]: d = end(b) - at(a); add(at(a), crickets(d), .010)
     add(at(4), birds(end(10) - at(4)), .012); add(at(40), birds(end(42) - at(40)), .028); add(at(37), birds(end(39) - at(37)), .010)
@@ -100,7 +93,7 @@ else:
     e = at(23, 'الباب', end=True); kn([e + .05, e + .28], .5); add(at(23, 'صاحبك') - .15, creak(.4), .11); [add(at(23, 'آخر') + i * .52, boing(130), .22) for i in range(3)]; add(at(23, 'تهاوشتوا'), rumble(1.5), .22)
     a, b = at(24, 'يعتذر') - .3, at(24, 'خمستعش') + .3; [add(a + (b - a) * i / 14, tock(), .26) for i in range(15)]; add(at(24), warm(4.6, (147, 175, 220)), .11)
     add(at(25, 'وتضحكون') + .1, shine(1.6, 784), .15); add(at(25, 'لين'), warm(2.6, (262, 330, 392)), .10)
-    e = at(26, 'الباب', end=True); kn([e + .08, e + .3], .5); e = at(26, 'ضحكة', end=True); add(e + .02, giggle(), .30); add(at(26, 'تدخل'), giggle(), .07); steps(at(26, 'تدخل'), at(26, 'وكل'), .2, .14); a = at(26, 'وكل') - .1; [add(a + d, x, g) for d in (.55, 1.55, 2.6) for x, g in ((ding(990, 1.2), .16), (tick(), .3))]; add(end(26) - .9, giggle(), .16)
+    e = at(26, 'الباب', end=True); kn([e + .08, e + .3], .5); e = at(26, 'ضحكة', end=True); add(e - .05, LAUGH, .62); steps(at(26, 'تدخل'), at(26, 'وكل'), .2, .14); a = at(26, 'وكل') - .1; [add(a + d, x, g) for d in (.55, 1.55, 2.6) for x, g in ((ding(990, 1.2), .16), (tick(), .3))]; add(end(26) - 1.2, LAUGH[:int(1.2 * R)] * np.linspace(1, 0, int(1.2 * R)), .3)
     # 27-31: midnight. The ticking stops, and only the door is left
     [add(at(27) + i * .5, tock(), .34) for i in range(3)]; e = at(27, 'اثنعش', end=True); add(e, echo(ding(392, 1.6), .3, .4, 3), .40); add(at(27, 'كل') - .1, warm(3.2, (73, 110)), .16)
     add(at(28, 'تدخل') - .1, fade(band(rng.standard_normal(int(.7 * R)), 1500, 6000), .1, .3), .14); add(at(28, 'باقي') - .12, echo(ding(294, 1.4), .3, .4, 3), .26)
@@ -120,5 +113,5 @@ else:
     add(at(40), warm(2.4, (262, 330, 392)), .12); add(at(41, 'فردة') - .1, shine(2, 740), .20); add(at(41, 'وداخلها') + .1, fade(band(rng.standard_normal(int(.45 * R)), 1500, 7000), .05, .15), .14); add(at(41, 'البسها') - .1, warm(3.6, (196, 247, 294, 392)), .13)
     [add(at(42, 'وتدق') + i * .13, ding([770, 852, 941, 697, 1209][i % 5], .14), .10) for i in range(7)]; e = at(42, 'سنة', end=True) + .02; add(e, ring(), .22); add(e + 1.0 - .98 + .98, ring()[:int(.12 * R)], .0); add(at(42, 'يرد') - .1, tick(), .4); add(at(42, 'جزاء', end=True) + .1, shine(1.6, 880), .20)
     a = at(43, 'لو'); kn([a + .25, a + .5], .30); add(at(43, 'مين'), pop(), .3); add(at(43, 'اكتبوا'), pop(), .3); e = at(43, 'التعليقات', end=True) + .5; kn([e + .15, e + .4], .62); add(e + .5, warm(1.9, (98, 147)), .16)
-fx = fx[:len(v)]; k = int(.5 * R); fx[-k:] *= np.linspace(1, 0, k); y = under(fx, v, R, .24); y *= min(1, .97 / abs(y).max())
+fx = fx[:len(v)]; k = int(.5 * R); fx[-k:] *= np.linspace(1, 0, k); fx += band(np.random.default_rng(9).standard_normal(len(v)), 90, 1400) * .0016; y = under(fx, v, R, .24)  # a soft room, so no pause is dead; y *= min(1, .97 / abs(y).max())
 o = wave.open(V + f'/output/{NAME}mix.wav', 'wb'); o.setnchannels(1); o.setsampwidth(2); o.setframerate(R); o.writeframes((y * 32767).astype(np.int16).tobytes()); print('mix', round(len(y) / R, 2), 's')
