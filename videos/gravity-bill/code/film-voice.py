@@ -20,6 +20,16 @@ for f, dur, scenes in json.load(open(V + '/05-voiceover/film-clips.json')):
             pk = np.sqrt((z[:m * 480].reshape(m, 480) ** 2).mean(1)).max() if m else 1; g[i:j] = np.maximum(g[i:j], np.clip(.075 / max(pk, 1e-5), 1, 5.6))
         s *= np.convolve(np.pad(g, 1200, 'edge'), np.ones(2401) / 2401, 'valid')
         cut[n] = s; words[n] = [[w, round(p - a + LEAD, 3), round(q - a + LEAD, 3)] for w, p, q in ws]
+# Lines recorded again later (film-fixes.json): the scene keeps its words up to "keep", then these pieces follow.
+for n, fix in json.load(open(V + '/05-voiceover/film-fixes.json')).items():
+    n = int(n); x = load(fix['file']); old = [w for w in words[n]]; i = [w[0] for w in old].index(fix['keep']) + 1 if fix['keep'] else 0
+    s = cut[n][:int((old[i - 1][2] - LEAD + .02) * R)].copy() if i else np.zeros(0); ws = old[:i]
+    if i: k = int(.03 * R); s[-k:] *= np.linspace(1, 0, k)
+    for j, (a, b, pw) in enumerate(fix['pieces']):
+        y = x[int(a * R):int(b * R)].copy(); k = int(.01 * R); y[:k] *= np.linspace(0, 1, k); y[-k:] *= np.linspace(1, 0, k)
+        if j: s = np.concatenate([s, np.zeros(int(fix['pause'] * R))])
+        o = len(s) / R - a + LEAD; ws = ws + [[w, round(p + o, 3), round(q + o, 3)] for w, p, q in pw]; s = np.concatenate([s, y])
+    cut[n], words[n] = s, ws
 json.dump(words, open(V + '/05-voiceover/film-words.json', 'w'), ensure_ascii=False); subprocess.run([sys.executable, H + '/film-timing.py'], check=True)
 T = {s['n']: s for s in json.load(open(H + '/film-timing.json'))['scenes']}; ref = np.percentile(np.concatenate([np.sqrt((s[:len(s) // 1600 * 1600].reshape(-1, 1600) ** 2).mean(1)) for s in cut.values()]), 92); mouth = {}
 for i, (a, b) in enumerate(PARTS, 1):

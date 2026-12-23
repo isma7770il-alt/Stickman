@@ -48,7 +48,7 @@ add(whoosh(1.2), REL - .05, .65)
 # 9: the fingers
 STOP = at(8, 'أصابعها') + .3; add(whoosh(STOP - s[8]), s[8], .3); add(beat(), STOP, 1.7); add(ding(1760, 1.6), STOP, .14)
 # 10: the questions
-add(beat(), s[9] + .04, 1.4); add(rumble(1.6), at(9, 'وليش') - .2, .8); add(beat(), at(9, 'وليش') - .06, 1.4); add(beat(), at(9, 'أتحداك') - .06, 1.6); add(pop(), at(9, 'الحلقة') - .06, .5); add(ding(), at(9, 'الحلقة'), .25); add(quack(), at(9, 'القناة') + .62, .7)
+add(beat(), s[9] + .04, 1.4); add(rumble(1.6), at(9, 'وليش') - .2, .8); add(beat(), at(9, 'وليش') - .06, 1.4); add(beat(), at(9, 'النهاية') - .06, 1.2); add(beat(), at(9, 'صدمة') - .06, 1.7); add(snap(), at(9, 'صدمة') - .06, .3); add(pop(), at(9, 'الحلقة') - .06, .5); add(ding(), at(9, 'الحلقة'), .25); add(quack(), at(9, 'القناة') + .62, .7)
 mix = np.tanh(mix[:N] * .9)
 if len(sys.argv) > 2:
     w = wave.open(sys.argv[2]); v = np.frombuffer(w.readframes(w.getnframes()), np.int16) / 32768; assert w.getframerate() == R and w.getnchannels() == 1

@@ -119,10 +119,10 @@ const SHOTS = [
   // The reach. The camera goes in to the fingers.
   (t, d, at) => { const a = at('أصابعك') - .06, k = t < a ? 0 : ez(t, a, STOP), s = Math.max(0, t - STOP); return { since: t < a ? t : 9, cam: { z: mix(.9 + .03 * t, 1.5, k) + .05 * s, x: mix(540, 545, k), y: mix(960, 940, k) }, back: duskSky(t), front: (t < STOP ? speed(t, true, 14, 3, '#F3E3CB') : '') + near(t, t > STOP), over: t > STOP ? flash(t - STOP, .8) : '' }; },
   // Three questions, then the episode.
-  (t, d, at) => { const b = at('وليش') - .06, c = at('أتحداك') - .06, e = at('الحلقة') - .06, D = T.shots[8].dur;
+  (t, d, at) => { const b = at('وليش') - .06, c = at('النهاية') - .06, e = at('الحلقة') - .06, D = T.shots[8].dur;
     if (t < b) return { nocap: 1, cam: { z: .95 + .03 * t }, back: duskSky(D + t), front: near(D + t, true), over: `<rect width="${W}" height="${H}" fill="#14122A" opacity="${.55 * ez(t, 0, .2)}"/>` + big(t, .04, 560, 'مسكتها؟', 210) };
     if (t < c) { const u = t - b; return { since: u, nocap: 1, plate: 'moon', cam: { z: 1.03 + .07 * u, x: 540 + wob(t, 12, 5) }, back: moonScene(t, 420 + 60 * u), front: '', over: big(t, b, 560, 'وليش القمر', 170, '#fff') + big(t, b + .3, 790, 'جاي؟', 230) }; }
-    if (t < e) { const u = t - c; return { since: u, nocap: 1, cam: { z: 1.02 + .08 * u }, back: sun('#3A1F2E', '#542E42', t * 4), front: put(540, 960, 1.65, wob(t, .8, 2), stiko({ pose: 'point', face: 'confident', mute: false }), 'in'), over: big(t, c, 430, 'أتحداك تعرفه!', 134) }; }
+    if (t < e) { const u = t - c; return { since: u, nocap: 1, cam: { z: 1.02 + .08 * u }, back: sun('#3A1F2E', '#542E42', t * 4), front: put(540, 1020, 1.5, wob(t, .8, 2), stiko({ pose: 'point', face: t > at('صدمة') - .06 ? 'surprised' : 'confident', mute: false }), 'in'), over: big(t, c, 350, 'النهاية…', 150, '#fff') + big(t, at('صدمة') - .06, 560, 'صدمة!', 220) }; }
     const u = t - e; return { since: u, nocap: 1, cam: { z: 1.02 + .02 * u }, back: sun('#1F2A52', '#29366A', t * 2), front: put(540, 1240, 1.2, 0, stiko({ pose: 'armsUp', face: 'laughing', mute: true }), 'in') + put(540, 800 + wob(t, 1.5, 14), 1.4, wob(t, 1, 8), duck, 'in'), over: put(540, 430, pop(t, e) * (1 + .03 * Math.sin(t * 8)), 0, box(-450, -120, 900, 230, 56, '#C4513A', 11) + txt(0, 26, 82, 'الحلقة كاملة في القناة')) }; },
 ];
 

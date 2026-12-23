@@ -2,7 +2,7 @@
 at Stiko's speaking speed. Usage: python film-timing.py   (writes film-timing.json)"""
 import json, os, re
 H = os.path.dirname(os.path.abspath(__file__)); V = os.path.dirname(H); RATE = 2.03; LEAD, TAIL = .06, .16
-EXTRA = {1: 1.0, 3: 1.6, 5: 1.6, 7: .8, 9: 1.0, 11: .8, 12: 1.0, 14: 1.2, 15: 1.2, 16: .8, 18: 1.0, 19: 1.2}  # pictures that need a moment
+EXTRA = {1: 1.0, 3: 1.6, 5: 1.6, 7: .8, 9: 1.0, 11: .8, 12: 1.0, 14: 1.2, 15: 1.2, 16: .8, 18: 1.0, 19: 1.2, 78: 3.1}  # pictures that need a moment
 md = open(V + '/01-script/script.md').read(); md = md[md.index('# الحلقة الكاملة'):md.index('# الشورتس')]
 rec = V + '/05-voiceover/film-words.json'; rec = json.load(open(rec)) if os.path.exists(rec) else {}
 out, t = [], 0

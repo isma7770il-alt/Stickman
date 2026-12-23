@@ -30,10 +30,10 @@ def part1():
   for k in np.arange(at(2, 'إذا'), at(3), .72): add(beat(), k, .9); add(beat(), k + .24, .5)
   a, b = at(3, 'مين') - .1, at(3, 'أنت') - .05
   for i in range(4): add(whoosh(.3), a + i * (b - a) / 4 - .05, .5); add(beat(), a + i * (b - a) / 4, 1.0)
-  add(quack(), at(3, 'بطة') + .3, .5); e = at(3, 'أتحداك') - .1; add(beat(), e, 1.3); add(snap(), e + .3, .5); add(snap(), at(3, 'تعرفه') - .1, .8); add(beat(), at(3, 'تعرفه') - .1, 1.2)
+  add(quack(), at(3, 'بطة') + .3, .5); e = at(3, 'النهاية') - .1; add(beat(), e, 1.3); add(snap(), e + .3, .5); add(snap(), at(3, 'صدمة') - .1, .9); add(beat(), at(3, 'صدمة') - .1, 1.6); add(rumble(1.0), at(3, 'صدمة') - .1, .5)
   st = at(3, 'وقف') - .1; add(rumble(st - at(3)), at(3), .5); [add(beat(), k, 1.1) for k in np.arange(at(3), st, .42)]; [add(tick(), at(3, w) - .1, .9) for w in ('ثلاثة', 'اثنين')]; add(snap(), st, 1.2); add(beat(), st, 1.5)
   add(beat(), at(10, 'وهذي') - .1, 1.2); add(rumble(2.6), at(10, 'وهذي'), .5); add(beat(), at(10, 'أكبر') - .1, 1.5)
-  r0, r1 = at(3, 'والجواب') - .1, at(3, 'أتحداك') - .1; [add(tick(), k, .5) for k in np.arange(r0, r1, .11)]; add(whoosh(r1 - r0), r0, .5); add(ding(988, 1.2), at(3, 'مر'), .2)
+  r0, r1 = at(3, 'والجواب') - .1, at(3, 'النهاية') - .1; [add(tick(), k, .5) for k in np.arange(r0, r1, .11)]; add(whoosh(r1 - r0), r0, .5); add(ding(988, 1.2), at(3, 'مر'), .2)
   add(pop(), at(3, 'تعال') - .1, .5); add(whoosh(1.0), at(3, 'للبداية') + .2, .6)
   for n in (4, 5, 11, 12, 13, 14, 15): add(room(D(n)), at(n), .05)
   add(ding(), at(4, 'إشعار'), .35); add(ding(1760), at(4, 'إشعار') + .12, .3); a = at(5, 'ليش'); add(whoosh(1.3), a - .1, .45); add(whoosh(1.2), a + .9, .35); add(beat(), a + 2.0, .9)
@@ -181,10 +181,11 @@ def part5():
   for k in range(26): add(snap(), b + .4 + k * .075 + rng.random() * .05, .1)
   chime((659, 784, 988, 1318), at(76, 'يدك'), .18); w = at(76, 'ويك') - .12; add(quack(), w, 1.0); add(quack(), w + .22, .6); add(pop(), at(76, 'وأنقذت') - .1, .4); chime((784, 988, 1175, 1568), at(76, 'أرخص') - .1, .22)
   chime((1318, 988), at(77) + .35, .25); add(pop(), at(77, 'باقي') - .1, .4); add(beat(), at(77, 'عشر') - .1, 1.3); add(wind(.5, 700, 3000), at(77, 'عشر') + .15, .6)
-  [add(tick(), k, .7) for k in np.arange(at(78), at(78) + D(78) - .2, .87)]; [add(pop(), at(78, 'اكتبوا') + i * .22, .4) for i in range(3)]; heart(at(78, 'بسرعة'), at(78) + D(78) - .2, .9, .4)
+  [add(tick(), k, .7) for k in np.arange(at(78), at(78, 'التعليقات') + .9, .87)]; [add(pop(), at(78, 'اكتبوا') + i * .22, .4) for i in range(3)]; add(beat(), at(78, 'التعليقات') + .9, 1.0)
 exec('part' + sys.argv[1] + '()')
 mix = np.tanh(mix[:N] * .9)
 if len(sys.argv) > 3:
     w = wave.open(sys.argv[3]); v = np.frombuffer(w.readframes(w.getnframes()), np.int16) / 32768; v = np.pad(v, (0, max(0, N - len(v))))[:N]
     e = np.convolve(abs(v), np.ones(9600) / 9600, 'same'); mix = under(mix * .55 * (1 - .5 * np.minimum(1, e * 12)), v)
+if 78 in S: k = at(78, 'التعليقات') + .95; mix *= np.clip(1 - (np.arange(len(mix)) / R - k) / 1.3, 0, 1)  # the sound leaves with the picture
 w = wave.open(sys.argv[2], 'wb'); w.setnchannels(1); w.setsampwidth(2); w.setframerate(R); w.writeframes((np.clip(mix, -1, 1) * 30000).astype(np.int16).tobytes()); print('sound', round(N / R, 1), 's peak', round(abs(mix).max(), 2))
