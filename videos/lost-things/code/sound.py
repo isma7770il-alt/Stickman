@@ -47,7 +47,7 @@ if NAME:
     kn([at(4) + x for x in (.1, .3, .5, .7)], .5)
     for u, c in (('تجيك', 1), ('الدرج', 0), ('الثلاجة', 0)): a = at(4, u) - (.1 if c else .2); add(a, slam(), .35); add(a, clatter(.8, 12, 500, 3200), .16); add(a, clatter(.6, 26, 3000, 9000) if c else whoosh(.5), .30 if c else .12)
     add(at(4, 'كل'), clatter(1.4, 22, 300, 1900), .16); add(at(4, 'رجع') - .05, beat(), .9); add(at(4, 'رجع') - .05, shine(1.4, 660), .2)
-    add(at(5, 'قطوك') - .1, meow(), .10); add(at(5, 'حتى'), purr(1.5), .15); add(at(5, 'وحتى') - .1, creak(.4), .10); add(at(5, 'وحشتني') - .1, warm(1.9, (262, 330, 392)), .12)
+    add(at(5, 'وحتى') - .1, creak(.4), .10); add(at(5, 'وحشتني') - .1, warm(1.9, (262, 330, 392)), .12)
     add(at(7), clatter(1.4, 30, 300, 2200), .14); add(at(7, 'وفجأة') - .05, echo(ding(294, 1.4), .3, .4, 3), .24); a = at(7, 'سكون') + .1
     while a < end(7) - .3: add(a, beat(), .7); add(a + .17, beat(), .42); a += .66
     add(at(7, 'ودقة') - .32, echo(knock(1.25, 1), .09, .35, 5), .55)
@@ -89,14 +89,14 @@ else:
     [add(at(20, 'برا', k), whoosh(.45), .34) for k in (1, 2)]; add(at(20, 'المظلة'), boing(90), .16); add(at(20, 'وتمسك'), warm(5.2, (220, 277, 330)), .10)
     # 21-26
     [add(at(21) + .2 + i * .15, tock(), .22) for i in range(15)]; add(at(21, 'أغلى') - .1, shine(2, 590), .22)
-    add(at(21, 'والأشياء') - .05, creak(.35), .10); add(at(22, 'قطوك') - .1, creak(.35), .11)
-    e = at(22, 'الباب', end=True); kn([e + .05, e + .3], .5); add(at(22, 'مواء', end=True) + .02, meow(), .24); add(at(22, 'طلع') - .05, wind(2.6), .10); add(at(22, 'ينط') + .1, whoosh(.6), .26); add(at(22, 'كأنه') - .1, purr(1.9), .20); add(at(22, 'كأنه') - .1, warm(1.9, (262, 330, 392)), .09)
+    add(at(21, 'والأشياء') - .05, creak(.35), .10); add(at(22, 'حتى') - .1, creak(.35), .11)
+    e = at(22, 'الباب', end=True); kn([e + .05, e + .3], .5); add(at(22, 'مواء', end=True) + .02, meow(), .24); add(at(22, 'طلع') - .05, wind(2.6), .10); add(at(22, 'ويقفز') + .1, whoosh(.6), .26); add(at(22, 'كأنه') - .1, purr(1.9), .20); add(at(22, 'كأنه') - .1, warm(1.9, (262, 330, 392)), .09)
     e = at(23, 'الباب', end=True); kn([e + .05, e + .28], .5); add(at(23, 'صاحبك') - .15, creak(.4), .11); [add(at(23, 'آخر') + i * .52, boing(130), .22) for i in range(3)]; add(at(23, 'تهاوشتوا'), rumble(1.5), .22)
     a, b = at(24, 'يعتذر') - .3, at(24, 'خمستعش') + .3; [add(a + (b - a) * i / 14, tock(), .26) for i in range(15)]; add(at(24), warm(4.6, (147, 175, 220)), .11)
     add(at(25, 'وتضحكون') + .1, shine(1.6, 784), .15); add(at(25, 'لين'), warm(2.6, (262, 330, 392)), .10)
     e = at(26, 'الباب', end=True); kn([e + .08, e + .3], .5); e = at(26, 'ضحكة', end=True); add(e - .05, LAUGH, 1.1); steps(at(26, 'تدخل'), at(26, 'وكل'), .2, .14); a = at(26, 'وكل') - .1; [add(a + d, x, g) for d in (.55, 1.55, 2.6) for x, g in ((ding(990, 1.2), .16), (tick(), .3))]; add(end(26) - 1.2, LAUGH[:int(1.2 * R)] * np.linspace(1, 0, int(1.2 * R)), .3)
     # 27-31: midnight. The ticking stops, and only the door is left
-    [add(at(27) + i * .5, tock(), .34) for i in range(3)]; e = at(27, 'اثنعش', end=True); add(e, echo(ding(392, 1.6), .3, .4, 3), .40); add(at(27, 'كل') - .1, warm(3.2, (73, 110)), .16)
+    [add(at(27) + i * .5, tock(), .34) for i in range(3)]; e = at(27, 'الليل', end=True); add(e, echo(ding(392, 1.6), .3, .4, 3), .40); add(at(27, 'كل') - .1, warm(3.2, (73, 110)), .16)
     add(at(28, 'تدخل') - .1, fade(band(rng.standard_normal(int(.7 * R)), 1500, 6000), .1, .3), .14); add(at(28, 'باقي') - .12, echo(ding(294, 1.4), .3, .4, 3), .26)
     for a, b in [(at(29, 'وقلبك') - .1, end(29))]:
         while a < b - .3: add(a, beat(), .75); add(a + .17, beat(), .45); a += .645
