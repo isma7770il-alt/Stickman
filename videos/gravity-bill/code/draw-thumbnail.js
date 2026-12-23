@@ -1,0 +1,24 @@
+// The YouTube thumbnail, 1280x720. Usage: node draw-thumbnail.js OUT.png
+const fs = require('fs'), path = require('path'), { chromium } = require('playwright');
+const { C, S, W, H, stiko, put, txt, duck, rect, noura, night, DEFS, rng } = require('./film-kit');
+const { FACES, FACE_PARTS } = require('../../karak-power/code/lib');
+const b64 = (f) => fs.readFileSync(path.resolve(__dirname, f)).toString('base64'), [out] = process.argv.slice(2);
+const MX = 1330, MY = 440, R = 520;
+// The falling moon, red hot, with the air burning around it.
+const fire = [1.5, 1.32, 1.17].map((k, i) => `<circle cx="${MX}" cy="${MY}" r="${R * k}" fill="${['#7A1F3A', '#C23A2E', '#F08A2C'][i]}" opacity="${[.45, .6, .85][i]}"/>`).join('');
+const moon = `<clipPath id="disc"><circle cx="${MX}" cy="${MY}" r="${R}"/></clipPath><g clip-path="url(#disc)">${night(0, R, { x: MX, y: MY })}<circle cx="${MX}" cy="${MY}" r="${R}" fill="url(#hot)" style="mix-blend-mode:multiply"/></g><circle cx="${MX}" cy="${MY}" r="${R}" fill="none" ${S} stroke-width="14"/>`;
+const r = rng(9), streaks = Array.from({ length: 26 }, () => { const x = r() * W, y = r() * 760, l = 60 + r() * 130; return `<path d="M${x} ${y} v${l}" stroke="#FFD9A0" stroke-width="${5 + r() * 6}" stroke-linecap="round" opacity=".55"/>`; }).join('');
+// Terrified: the same eyes, wide open, and a scream. No brows: upside down they look like a smile.
+const eye = (x) => `<ellipse cx="${x}" cy="8" rx="16" ry="24" fill="${C.INK}"/><circle cx="${x + 5}" cy="-2" r="6.5" fill="#fff"/>`;
+FACE_PARTS.scream = [eye(-32) + eye(32), `<path d="M-27 56 Q-25 36 0 36 Q25 36 27 56 Q27 82 0 82 Q-27 82 -27 56 Z" fill="${C.INK}" ${S} stroke-width="5"/><path d="M-16 72 Q0 58 16 72 Q8 81 0 81 Q-8 81 -16 72 Z" fill="#FF7A7A"/>`]; FACES.scream = FACE_PARTS.scream.join('');
+const sweat = [[-150, 40, 40], [140, 30, -30]].map(([x, y, a]) => put(x, y, 1.3, a, `<path d="M0 -22 Q18 4 0 14 Q-18 4 0 -22 Z" fill="#8ED3F2" ${S} stroke-width="5"/>`)).join('');
+const hero = put(1370, 640, 2.4, 162, stiko({ pose: 'armsUp', face: 'scream', mute: true }) + sweat);
+const alert = put(455, 700, 1, -4, rect(-390, -88, 780, 176, 44, '#fff', 14) + rect(238, -58, 116, 116, 28, '#E23B2E', 9) + txt(296, 40, 112, '!', '#fff') + txt(-76, 24, 76, 'انتهى اشتراكك', C.INK));
+const title = put(490, 270, 1, -4, txt(0, 0, 205, 'الجاذبية', '#fff', 46) + txt(0, 245, 198, 'انقطعت؟!', '#FFD43B', 46));
+// Everyone flies up; the duck never turns over (it matters in the story).
+const flying = put(1770, 270, .72, 160, noura({ face: 'chatter', hL: [-120, -20], hR: [120, -30] })) + put(985, 880, 1.3, -8, duck);
+(async () => { const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 }), L = `position:absolute;left:0;top:0;width:1280px;height:720px`, svg = (x) => `<svg style="${L}" viewBox="0 0 ${W} ${H}" direction="rtl">${x}</svg>`;
+  await p.setContent(`<style>@font-face{font-family:Cairo;src:url(data:font/woff2;base64,${b64('../../../fonts/Cairo-Variable.woff2')})}*{margin:0}body{overflow:hidden}text{font-family:Cairo}</style>` +
+    svg(`<defs><radialGradient id="hot"><stop offset=".35" stop-color="#FF8A4A"/><stop offset="1" stop-color="#D8321F"/></radialGradient><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#12103A"/><stop offset=".7" stop-color="#3A1B52"/><stop offset="1" stop-color="#8A2B45"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#sky)"/>${fire}${moon}${streaks}`) +
+    `<img style="${L}" src="data:image/png;base64,${b64('places-wide/moon.png')}">` + svg(DEFS + flying + hero + title + alert));
+  await p.evaluate(() => Promise.all([document.fonts.load('900 40px Cairo', 'ا'), ...[...document.images].map((i) => i.decode())])); await p.screenshot({ path: out }); await b.close(); })();
