@@ -4,7 +4,7 @@ output/voice.wav. Usage: python voice.py          (the episode)
        python voice.py short    (the Short: short-clips.json, short-timing.json, short-voice.wav)"""
 import json, os, subprocess, sys, wave, numpy as np
 H = os.path.dirname(os.path.abspath(__file__)); V = os.path.dirname(H); R = 48000; LEAD = .08; TAIL = .16
-PRE = {1: .9, 30: .7, 11: .6, 12: .3, 13: .3, 14: .4, 27: .4}  # 11 to 14: the door opens before anything comes in
+PRE = {1: .9, 30: .7, 11: 1.5, 12: .95, 13: .95, 14: 1.0, 27: .4}  # 11 to 14: a knock, then the door opens, then things come in
 POST = {1: .5, 2: .4, 3: .9, 4: .3, 5: .5, 6: .2, 7: .6, 8: .4, 9: .4, 10: .5, 11: .4, 12: .2, 13: .8, 14: .5, 15: .2, 17: .7, 18: .3, 19: .4, 20: 1.0, 21: .4, 22: .5, 23: .3, 24: .5, 25: .8,
         26: .9, 27: 1.4, 28: .4, 29: .6, 30: 1.7, 31: 1.8, 32: .7, 33: .7, 34: .3, 35: 1.4, 36: 1.6, 37: .4, 38: .7, 39: 1.8, 40: 1.4, 41: .9, 42: .8, 43: 2.2}
 GAP = {1: {'يدق.': .5}, 3: {'المقبض…': .4, 'لحظة!': .35, 'السالفة.': .9}, 5: {'يدق.': .8, 'أحد.': .4, 'تحت…': .3}, 6: {'الباب.': .2, 'يدق!': .55, 'تفتح:': 1.1}, 7: {'يدق!': .66, 'وحدة.': .7, 'السيارة.': .7}, 11: {'قلم!': .5}, 13: {'وفلوس!': .3},
