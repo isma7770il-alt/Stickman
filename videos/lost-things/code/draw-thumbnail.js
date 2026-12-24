@@ -1,18 +1,18 @@
 // The thumbnail, 1280x720: everything is back, one is left, and it stands in the door. Usage: node draw-thumbnail.js OUT.png
-const fs = require('fs'), path = require('path'), { chromium } = require('playwright'), K = require('./kit'), { put, txt, glow, P, stiko, DEFS, cat, sweat } = K, { leaf, OUT } = require('./sets');
+const fs = require('fs'), path = require('path'), { chromium } = require('playwright'), K = require('./kit'), { put, txt, glow, P, stiko, DEFS, cat, sweat } = K, { leaf, OUT, hands } = require('./sets');
 // His widest eyes, for this picture only.
 const eye = (x) => `<ellipse cx="${x}" cy="14" rx="19" ry="23" fill="#fff" stroke="#17161c" stroke-width="5"/><circle cx="${x + 4}" cy="16" r="8.5" fill="#17161c"/><circle cx="${x + 7}" cy="12" r="3" fill="#fff"/>`, wide = ['<ellipse cx="-58" cy="46" rx="11" ry="6.5" fill="#FFB5A0"/><ellipse cx="58" cy="46" rx="11" ry="6.5" fill="#FFB5A0"/><path d="M-50 -20 Q-30 -36 -12 -24 M12 -24 Q30 -36 50 -20" fill="none" stroke="#17161c" stroke-width="7" stroke-linecap="round"/>' + eye(-29) + eye(29), '<ellipse cx="0" cy="64" rx="19" ry="21" fill="#17161c"/><path d="M-12 74 Q0 62 12 74 Q8 83 0 83 Q-8 83 -12 74 Z" fill="#FF7A7A"/>'];
 K.FACE_PARTS.shocked = wide; K.FACES.shocked = wide.join('');
 const b64 = (f) => fs.readFileSync(path.resolve(__dirname, f)).toString('base64');
 const svg = (b) => `<svg style="position:absolute;left:0;top:0" width="1920" height="1080" viewBox="0 0 1920 1080" direction="rtl">${b}</svg>`, div = (bg, m) => `<div style="position:absolute;inset:0;background:${bg};mix-blend-mode:${m}"></div>`;
-const DX = 1330, Z = 1.62, FEET = 1010; // the door: its middle, its size, its sill
+const DX = 1330, Z = 1.19, FEET = 940; // the door: its middle, its size, its sill
 // Light beams out of the door, and each lost thing once only.
 const beams = Array.from({ length: 18 }, (_, i) => { const a = (i + .3) / 18 * 2 * Math.PI, b = a + .16, p = (t) => `${(DX + 2200 * Math.cos(t)).toFixed(0)} ${(600 + 2200 * Math.sin(t)).toFixed(0)}`; return `<path d="M${DX} 600 L${p(a)} L${p(b)} Z" fill="#FFE9A8" opacity=".13"/>`; }).join('');
-const things = [['key', 1010, 520, 1.5, -30], ['note', 1690, 190, 1.7, 14], ['ball', 1770, 480, 1.7, 0], ['sock', 1030, 800, 1.6, 18], ['bear', 1690, 800, 1.75, 12]];
-const page = `<style>@font-face{font-family:Cairo;src:url(data:font/woff2;base64,${b64('../../../fonts/Cairo-Variable.woff2')})}*{margin:0}body{overflow:hidden;background:#1b1838}text{font-family:Cairo}</style><div style="position:absolute;width:1920px;height:1080px;transform-origin:0 0;transform:scale(.66667);overflow:hidden"><div style="position:absolute;width:1920px;height:1080px;transform-origin:0 0;transform:translate(${DX}px,${FEET}px) scale(${Z}) translate(-960px,-880px)">${svg(OUT.gold())}<img style="position:absolute;left:-240px;top:-135px;width:2400px" src="data:image/png;base64,${b64('plates/room.png')}">${svg(leaf(.95))}</div>` +
+const things = [['key', 1015, 500, 1.2, -30], ['note', 1690, 250, 1.35, 14], ['ball', 1745, 530, 1.35, 0], ['sock', 1020, 800, 1.25, 18], ['bear', 1660, 830, 1.4, 12]];
+const page = `<style>@font-face{font-family:Cairo;src:url(data:font/woff2;base64,${b64('../../../fonts/Cairo-Variable.woff2')})}*{margin:0}body{overflow:hidden;background:#1b1838}text{font-family:Cairo}</style><div style="position:absolute;width:1920px;height:1080px;transform-origin:0 0;transform:scale(.66667);overflow:hidden"><div style="position:absolute;width:1920px;height:1080px;transform-origin:0 0;transform:translate(${DX}px,${FEET}px) scale(${Z}) translate(-960px,-880px)">${svg(OUT.gold())}<img style="position:absolute;left:-240px;top:-135px;width:2400px" src="data:image/png;base64,${b64('plates/room.png')}">${svg(leaf(.95) + hands([11, 58]))}</div>` +
   div(`radial-gradient(circle at ${DX}px 600px,#fff 0,#F0A878 380px,#4A2A92 760px,#140C40 1250px)`, 'multiply') + div(`radial-gradient(circle at ${DX}px 600px,rgba(255,236,170,1),rgba(255,180,74,.5) 340px,rgba(255,140,60,0) 720px)`, 'screen') +
-  svg(DEFS + beams + `<g style="filter:brightness(0) opacity(.93)">${K.granny(DX, FEET, 1.22, { arms: 'hold' })}</g>` + txt(DX, 720, 330, '؟', '#FF3B30', 44, '#fff') +
+  svg(DEFS + beams + `<g style="filter:brightness(0) opacity(.93)">${K.granny(DX, FEET, 1, { arms: 'hold' })}</g>` + txt(DX, 690, 270, '؟', '#FF3B30', 38, '#fff') +
     things.map(([k, x, y, s, r]) => put(x, y, s, r, P[k], 'day')).join('') +
-    glow(470, 720, 620, .45) + put(410, 800, 2.9, -4, stiko({ turn: .8, face: 'shocked', pose: 'shrug' }), 'rR') +
-    txt(530, 225, 212, 'باقي واحد!', '#FFE02E', 56)) + `</div>`;
+    glow(480, 740, 520, .45) + put(430, 760, 2.15, -3, stiko({ turn: .8, face: 'shocked', pose: 'shrug' }), 'rR') +
+    txt(520, 235, 200, 'باقي واحد!', '#FFE02E', 56)) + `</div>`;
 (async () => { const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 1280, height: 720 } }); await p.setContent(page); await p.evaluate(() => Promise.all([document.fonts.load('900 40px Cairo', 'ا'), ...[...document.images].map((i) => i.decode())])); await p.screenshot({ path: process.argv[2] }); await b.close(); })();
