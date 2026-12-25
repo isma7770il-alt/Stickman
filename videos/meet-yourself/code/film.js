@@ -57,4 +57,4 @@ if (require.main === module) (async () => {
     const a = N0 + Math.floor((N1 - N0) * k / NP), z = N0 + Math.floor((N1 - N0) * (k + 1) / NP); for (let i = a; i < z; i++) { await p.evaluate((f) => window.show(f), frame(i / FPS)); const shot = await cdp.send('Page.captureScreenshot', { format: 'jpeg', quality: 94, optimizeForSpeed: true }); if (!ff.stdin.write(Buffer.from(shot.data, 'base64'))) await new Promise((r) => ff.stdin.once('drain', r)); if (!k && (i - a) % 300 === 0) console.log(Math.round(100 * (i - a) / (z - a)) + '%', ((Date.now() - began) / 1000).toFixed(0) + 's'); } ff.stdin.end(); await new Promise((r) => ff.on('close', r)); await own.close(); }));
   await b.close(); const list = out + '.txt'; fs.writeFileSync(list, parts.map((f) => `file '${f}'`).join('\n')); execFileSync('ffmpeg', ['-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', list, '-c', 'copy', out]); [list, ...parts].forEach((f) => fs.unlinkSync(f)); console.log('video', N1 - N0, 'frames');
 })();
-module.exports = { T, frame, open };
+module.exports = { T, frame, open, SCENES };

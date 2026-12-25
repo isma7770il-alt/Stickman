@@ -21,7 +21,7 @@ module.exports = {
   58: (t, d, at) => ({ L: GR(t, '', { meal: 0 }), cam: { x: 1440, y: 700, z: 2.1 } }),
   59: (t, d, at) => { const b = at('وفي') - .1, S = `<g filter="url(#gray)">${glow(1010, 700, 520, .85, 'B')}</g>`; return shots(t, d, [
     [0, (q) => ({ L: GR(t, S + sitBack(1130, 1060, 1.35), { meal: 0, k: 1.0 }), cam: { x: mix(1100, 1270, ez(q, 0, 3)), y: 700, z: mix(1.25, 1.5, ez(q, 0, 4)) } })],
-    [b, (q) => ({ L: [svg(R(-400, -300, 2720, 1680, '#5A5B68') + H.G(glow(960, 460, 900, .8, 'B')) + put(960, 470, 1.05, wob(t, .3, .8), bigPhone(t, { mode: 'missed', missed: 'مكالمات', thumb: 1, cuff: '#85858E' })) + put(960, 250, 1.3 * pop(t, at('ثلاث') - .05), 0, `<circle r="104" fill="#E8453C" ${st(12)}/>` + txt(0, 48, 136, AR(3), '#fff'))), ['mul', 'radial-gradient(circle at 1500px 900px,#fff 0,#C9CAD6 420px,#4A4C5E 1150px)', 1]], cam: { x: 960, y: 450, z: 1.15 }, free: 1 })]]); },
+    [b, (q) => ({ L: [svg(R(-400, -300, 2720, 1680, '#5A5B68') + H.G(glow(960, 460, 900, .8, 'B')) + put(960, 470, 1.05, wob(t, .3, .8), bigPhone(t, { mode: 'missed', missed: 'مكالمات', thumb: 1, cuff: '#85858E' })) + put(1330, 330, 1.2 * pop(t, at('ثلاث') - .05), 0, `<circle r="104" fill="#E8453C" ${st(12)}/>` + txt(0, 48, 136, AR(3), '#fff'))), ['mul', 'radial-gradient(circle at 1500px 900px,#fff 0,#C9CAD6 420px,#4A4C5E 1150px)', 1]], cam: { x: 960, y: 450, z: 1.15 }, free: 1 })]]); },
   60: (t, d, at) => { const a = at('اتصل') - .05, b = at('ثلاث') - .05, c = at('وكل') - .05, e = at('بعدين') - .15; return shots(t, d, [
     [0, () => ({ L: lift(older(960, 990, 1.55, { pose: 'down', face: 'sad' }), 'gray'), cam: { x: 960, y: 460, z: 2 } })],
     [a + .2, () => ({ L: office(t), cam: { x: 960, y: 560, z: 1.35 } })],
