@@ -32,7 +32,8 @@ Object.assign(SCENES, {
     [e, () => ({ L: lift(me(660, 990, 1.5, { turn: .75, pose: 'hold', face: 'surprised' }) + older(1280, 960, 1.5, { turn: -.75, pose: 'down', face: 'worried' }), 'warm'), cam: { x: 960, y: 540, z: 1.35 } })]]); },
 });
 // Shots that stood almost still get a slow push in.
-for (const [n, k] of [[2, .03], [59, .035], [63, .035], [80, .03]]) { const old = SCENES[n]; SCENES[n] = (t, d, at) => { const f = old(t, d, at), q = f.cutT ?? t; return { ...f, cam: { ...f.cam, z: (f.cam?.z || 1) * (1 + k * q) } }; }; }
+const push = (n, k, sway = 0) => { const old = SCENES[n]; SCENES[n] = (t, d, at) => { const f = old(t, d, at), q = f.cutT ?? t, c = f.cam || {}; return { ...f, cam: { ...c, x: (c.x ?? 960) + sway * Math.sin(q * 1.1), y: c.y ?? 540, z: (c.z || 1) * (1 + k * Math.min(q, 5)) } }; }; };
+for (const [n, k] of [[2, .03], [59, .05], [63, .045], [80, .045]]) push(n, k);
 // His father sits in his chair, smiling, and slowly he is not there: grey on floor seven, golden in the end.
 const gone = (t, from, to, s) => { const u = cl((t - from) / (to - from)); return op(1 - u * u * (3 - 2 * u), s) + N(16, (i) => { const k = cl((t - from - i * .05) / 2.2); return k <= 0 || k >= 1 ? '' : `<circle cx="${F(1330 + (i * 67) % 230 + 24 * Math.sin(t * 2 + i))}" cy="${F(820 - (i * 43) % 330 - 330 * k)}" r="${5 + i % 4 * 2}" fill="#FFE9A8" opacity="${F(.9 * Math.sin(Math.PI * k))}"/>`; }); };
 SCENES[58] = (t, d, at) => ({ L: H.room(t, '', { gray: 1, on: 0, alive: 0, night: 0, meal: 0, seat: H.G(gone(t, at('أبوك'), at('فاضي') + .5, seatAbu(1440, 950, 1.3, { arms: 'hug', face: 'smile' }))) }), cam: { x: 1440, y: 660, z: 1.6 + .05 * t } });
@@ -42,19 +43,21 @@ SCENES[58] = (t, d, at) => ({ L: H.room(t, '', { gray: 1, on: 0, alive: 0, night
 // "And he looks at the ground": the picture goes down with his eyes, to his shoes; the second time a tear falls.
 const ground = (t, a, cry) => { const k = ez(t, a, a + .85), q = t - a, f = cl((q - .55) / .5); return { L: lift(older(960, 990, 1.55, { turn: -.3, pose: 'down', face: 'sad', headRot: -13 * ez(t, a - .1, a + .45) }) + (cry && q > .55 && f < 1 ? put(860, mix(560, 985, f * f), 2.2, 0, `<path d="M0 -16 Q-9 2 0 9 Q9 2 0 -16 Z" fill="#5BB8FF" stroke="#1B1A22" stroke-width="3.5"/>`) : '') + (cry && f >= 1 ? `<ellipse cx="860" cy="1000" rx="${F(20 + 60 * cl((q - 1.05) / .4))}" ry="${F(5 + 13 * cl((q - 1.05) / .4))}" fill="#8FD0FF" opacity=".8"/>` : ''), cry ? 'cold' : 'warm', cry ? { k: .7 } : { k: 1 }), cam: { x: mix(950, 940, k), y: mix(460, 850, k), z: mix(1.95, 2.25, k) + .06 * q }, cutT: 9 }; };
 for (const [n, cry] of [[15, 0], [43, 1]]) { const old = SCENES[n]; SCENES[n] = (t, d, at) => { const a = at('ويطالع') - .05; return t < a || (cry && t > at('مرة') - .05) ? old(t, d, at) : ground(t, a, cry); }; }
+for (const n of [1, 5, 7, 31, 35, 39, 42, 57, 60, 61, 65, 68, 76, 77, 79, 81, 83, 84, 87, 92, 94]) push(n, .04, 14);  // no shot stands still
+push(5, .035, 26); push(66, .06, 22); push(74, .05, 20); push(98, .006, 16);
 let second = false; const SCENES66 = require('./part5')[66], SCENES5 = require('./part1')[5], at = (n, w, k) => S(n).at(w, k);
 // The order of the pieces: [scene, from, to] in seconds inside that scene. "The name... my father" is said at the first call.
 const all = (n) => [n, 0, S(n).dur], cut3 = (at(3, 'تطالع') + S(3).at.end('يدق')) / 2 + .02;
 // The recording leaves up to two silent seconds between scenes, which looked like a freeze: a scene starts .15 s before its first word
 // and ends soon after its last one. Only the sad moments keep a longer breath.
-const REST = { 1: .7, 8: .7, 43: .7, 54: .3, 56: .8, 57: .8, 58: 2.1, 59: .9, 60: .7, 61: .8, 62: .8, 63: .7, 65: 1.3, 660: 1.1, 75: .5, 76: .6, 78: 1.2, 79: .7, 80: .8, 81: .9, 83: .8, 84: 1, 89: .9, 90: .9, 94: .8, 95: 1.7, 98: 9 };
+const REST = { 1: .4, 8: .45, 54: .25, 56: .45, 57: .45, 58: 1.3, 59: .5, 60: .4, 61: .45, 62: .45, 63: .45, 65: .7, 660: .6, 75: .35, 76: .4, 78: .75, 79: .45, 80: .5, 81: .55, 83: .5, 84: .6, 89: .5, 90: .5, 94: .5, 95: 1.1, 98: 9 };
 const tight = ([n, a, b]) => { const w = S(n).words; return [n, a === 0 ? Math.max(0, w[0][1] - (n === 78 ? 9 : n === 56 ? .5 : .15)) : a, b === S(n).dur ? Math.min(b, w.at(-1)[2] + (REST[n] ?? .32)) : b]; };
 const MORE = 2;  // the last picture stays a little longer, for the moral of the story
 const PLAY = [all(1), all(2), [3, 0, cut3], [66, at(66, 'والاسم') - .08, S(66).at.end('أبوي') + .45], [3, cut3, S(3).dur], [4, 0, GAP4[0]], [4, GAP4[1], S(4).dur], ...[5, 6, 7, 8, 10].map(all), [11, 0, .88], [12, .76 + 55 / FPS, S(12).dur], all(13),
   // Floor seven is forbidden; the wedding, his wife and his girl; my father calls again; the baby and the empty chair.
   [15, at(15, 'الدور') - .1, S(15).at.end('ليش') + .1], [15, at(15, 'ما') - .1, S(15).at.end('يرد') + .06], [15, at(15, 'ويطالع') - .05, S(15).at.end('الأرض') + .2], ...[30, 31, 34, 35, 39, 40].map(all), [42, 0, 7.49], [43, 0, S(43).at.end('ناقص') + .1], [43, at(43, 'ويطالع') - .05, S(43).at.end('ثانية') + .25], all(54),
   // His father's house; going down; he answers; dinner; Joud in his arms; no call left unanswered; and you?
-  all(55), [56, .665 + 67 / FPS, S(56).dur], ...[57, 58, 59, 60, 61, 62, 63, 64, 65].map(all), [660, 0, S(66).dur], ...[67, 68, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87].map(all), [88, 0, 1.3], [88, at(88, 'وألذ') - .09, S(88).dur], ...[89, 90, 92, 94, 95].map(all), [98, 0, 4.4], [98, 4.98, 6.93], [98, 7.4, S(98).dur + MORE]].map(tight).map(([n, a, b]) => [n, +a.toFixed(3), +(a + Math.round((b - a) * FPS) / FPS).toFixed(3)]);
+  all(55), [56, .665 + 67 / FPS, S(56).dur], ...[57, 58, 59, 60, 61, 62].map(all), [63, 0, S(63).at.end('أسمعها') + .12], [63, at(63, 'ما') - .36, S(63).dur], all(64), all(65), [660, 0, S(66).dur], ...[67, 68, 74, 75].map(all), [76, 0, S(76).at.end('ظلام') + .12], [76, at(76, 'وفي') - .2, S(76).dur], ...[77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87].map(all), [88, 0, 1.3], [88, at(88, 'وألذ') - .09, S(88).dur], ...[89, 90, 92, 94].map(all), [95, 0, S(95).at.end('فاضي') + .3], [95, at(95, 'بس') - .2, S(95).dur], [98, 0, 4.4], [98, 4.98, 6.93], [98, 7.4, S(98).dur + MORE]].map(tight).map(([n, a, b]) => [n, +a.toFixed(3), +(a + Math.round((b - a) * FPS) / FPS).toFixed(3)]);
 let q = 0; const LIST = PLAY.map(([n, a, b]) => { const o = { n, a, b, out: +q.toFixed(4), src: S(n).start + a }; q += b - a; return o; }), END = q;
 // A small sign says which year we are in, so nobody gets lost.
 const YEARS = { 30: 'بعد ٤ سنين', 31: 'بعد ٤ سنين', 42: 'بعد ٦ سنين', 43: 'بعد ٦ سنين', 56: 'بعد ٧ سنين', 57: 'بعد ٧ سنين', 58: 'بعد ٧ سنين', 59: 'بعد ٧ سنين', 85: 'الليلة نفسها', 94: 'بعد ٦ سنين', 95: 'بعد ٧ سنين' };
