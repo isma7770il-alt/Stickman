@@ -2,7 +2,7 @@
 // Usage: node calm.js OUT.mp4 | node calm.js --stills DIR | node calm.js --list   (then: python calm_sound.py)
 process.env.CALM = '1';  // no thumb over the name on the phone
 const fs = require('fs'), path = require('path'), { spawn } = require('child_process'), { chromium } = require('playwright');
-const { T, frame, open, SCENES } = require('./film'), K = require('./kit'), { st, cl, ez, mix, wob, R, N, put, glow, me, meBack, older, oldBack, P, bigPhone, sweat } = K, { svg, place, lit, lift, outer, shots } = require('./sets'), FPS = 30;
+const { T, frame, open, SCENES } = require('./film'), K = require('./kit'), { st, cl, ez, mix, wob, R, N, txt, put, glow, me, meBack, older, oldBack, P, bigPhone, sweat } = K, { svg, place, lit, lift, outer, shots } = require('./sets'), FPS = 30;
 const hold = (p, s = .62, r = -8) => ({ R: (x, y) => put(x - 4, y - 26, s, r, p) }), S = (n) => T[(n > 100 ? n / 10 : n) - 1];
 // The phone always shows who is calling: his father.
 const dad = (t, z = 1.12, red) => ({ L: [svg(R(-400, -300, 2720, 1680, red ? '#3A1226' : '#F2BE88') + (red ? '' : R(-400, 700, 2720, 700, '#C96F55')) + glow(960, 420, 1000, .7, red ? 'R' : undefined) + put(960, 470, 1, wob(t, 4, .7), bigPhone(t, { mode: 'ring', thumb: 0, bars: 1 }))), ...(red ? [['mul', 'radial-gradient(circle at 1500px 900px,#FFE8E0 0,#F0A098 460px,#6A2440 1200px)', 1]] : [])], cam: { y: 470, z }, free: 1 });
@@ -29,16 +29,27 @@ Object.assign(SCENES, {
     [at('يقول') - .05, (q) => ({ L: lift(older(960, 990, 1.55, { pose: 'down', face: 'worried' }), 'warm'), cam: { x: 960, y: 440, z: mix(1.8, 2.4, ez(q, 0, 3)) } })],
     [e, () => ({ L: lift(me(660, 990, 1.5, { turn: .75, pose: 'hold', face: 'surprised' }) + older(1280, 960, 1.5, { turn: -.75, pose: 'down', face: 'worried' }), 'warm'), cam: { x: 960, y: 540, z: 1.35 } })]]); },
 });
+// Shots that stood almost still get a slow push in.
+for (const [n, k] of [[2, .03], [59, .035], [63, .035], [80, .03], [58, .03]]) { const old = SCENES[n]; SCENES[n] = (t, d, at) => { const f = old(t, d, at), q = f.cutT ?? t; return { ...f, cam: { ...f.cam, z: (f.cam?.z || 1) * (1 + k * q) } }; }; }
+{ const old = SCENES[98]; SCENES[98] = (t, d, at) => { const a = at.end('الحين') + .55, f = old(t, d + 2, at); return t < a ? f : { ...f, nocap: 1, over: put(960, 1010, .9 + .1 * cl((t - a) / .15), 0, txt(0, 0, 84, 'لا تقول «بعدين» لأحد يحبك', '#FFE27A', 26)) + (f.over || '') }; }; }
 let second = false; const SCENES66 = require('./part5')[66], SCENES5 = require('./part1')[5], at = (n, w, k) => S(n).at(w, k);
 // The order of the pieces: [scene, from, to] in seconds inside that scene. "The name... my father" is said at the first call.
 const all = (n) => [n, 0, S(n).dur], cut3 = (at(3, 'تطالع') + S(3).at.end('يدق')) / 2 + .02;
+// The recording leaves up to two silent seconds between scenes, which looked like a freeze: a scene starts .15 s before its first word
+// and ends soon after its last one. Only the sad moments keep a longer breath.
+const REST = { 1: .7, 8: .7, 43: .7, 54: .6, 56: .8, 57: .8, 58: 1.7, 59: .9, 60: .7, 61: .8, 62: .8, 63: .7, 65: 1.3, 660: 1.1, 75: .5, 76: .6, 78: 1.2, 79: .7, 80: .8, 81: .9, 83: .8, 84: 1, 89: .9, 90: .9, 94: .8, 95: 1.7, 98: 9 };
+const tight = ([n, a, b]) => { const w = S(n).words; return [n, a === 0 ? Math.max(0, w[0][1] - (n === 78 ? 9 : n === 56 ? .5 : .15)) : a, b === S(n).dur ? Math.min(b, w.at(-1)[2] + (REST[n] ?? .32)) : b]; };
+const MORE = 2;  // the last picture stays a little longer, for the moral of the story
 const PLAY = [all(1), all(2), [3, 0, cut3], [66, at(66, 'والاسم') - .08, S(66).at.end('أبوي') + .45], [3, cut3, S(3).dur], [4, 0, GAP4[0]], [4, GAP4[1], S(4).dur], ...[5, 6, 7, 8, 10, 11, 12, 13].map(all),
-  // Floor seven is forbidden; what about my family?; the car; the wedding, his wife and his girl; my father calls again; the baby and the empty chair.
-  [15, at(15, 'الدور') - .1, S(15).dur], ...[19, 22, 30, 31, 34, 35, 39, 40, 42, 43, 54].map(all),
-  // His father's house; going down; he answers; dinner; and you?
-  ...[55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65].map(all), [660, 0, S(66).dur], ...[67, 68, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 98].map(all)].map(([n, a, b]) => [n, +a.toFixed(3), +(a + Math.round((b - a) * FPS) / FPS).toFixed(3)]);
+  // Floor seven is forbidden; what about my family?; the wedding, his wife and his girl; my father calls again; the baby and the empty chair.
+  [15, at(15, 'الدور') - .1, S(15).dur], ...[19, 30, 31, 34, 35, 39, 40, 42, 43, 54].map(all),
+  // His father's house; going down; he answers; dinner; Joud in his arms; no call left unanswered; and you?
+  ...[55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65].map(all), [660, 0, S(66).dur], ...[67, 68, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 92, 94, 95].map(all), [98, 0, S(98).dur + MORE]].map(tight).map(([n, a, b]) => [n, +a.toFixed(3), +(a + Math.round((b - a) * FPS) / FPS).toFixed(3)]);
 let q = 0; const LIST = PLAY.map(([n, a, b]) => { const o = { n, a, b, out: +q.toFixed(4), src: S(n).start + a }; q += b - a; return o; }), END = q;
-const shot = (i) => { const t = (i + .02) / FPS, p = LIST.findLast((x) => x.out <= t); second = p.n === 660; return frame(p.src + t - p.out); };
+// A small sign says which year we are in, so nobody gets lost.
+const YEARS = { 30: 'بعد ٤ سنين', 31: 'بعد ٤ سنين', 42: 'بعد ٦ سنين', 43: 'بعد ٦ سنين', 56: 'بعد ٧ سنين', 57: 'بعد ٧ سنين', 58: 'بعد ٧ سنين', 59: 'بعد ٧ سنين', 85: 'الليلة نفسها', 94: 'بعد ٦ سنين', 95: 'بعد ٧ سنين' };
+const TAG = (n, t) => { if (!YEARS[n] || (n === 30 && t < at(30, 'عرس')) || (n === 42 && t < at(42, 'مستشفى')) || (n === 43 && t > at(43, 'تسأل') - .1)) return ''; return put(1650, 96, 1, 0, R(-190, -52, 380, 104, '#1E1B2E', 6, 30) + txt(0, 20, 58, YEARS[n], '#FFD95E')); };
+const shot = (i) => { const t = (i + .02) / FPS, p = LIST.findLast((x) => x.out <= t); second = p.n === 660; const f = frame(p.src + t - p.out), g = TAG(p.n, t - p.out + p.a); return g ? { ...f, over: f.over + g } : f; };
 (async () => { const A = process.argv; fs.writeFileSync(__dirname + '/calm.json', JSON.stringify(LIST)); console.log(LIST.length, 'pieces', END.toFixed(2), 's'); if (A[2] === '--list') return;
   const n = Math.round(END * FPS), still = A[2] === '--stills', out = path.resolve(A[still ? 3 : 2]); if (still) fs.mkdirSync(out, { recursive: true });
   const parts = await Promise.all([0, 1, 2, 3].map(async (k) => { const b = await chromium.launch(), p = await open(b), c = await p.context().newCDPSession(p), snap = async (i) => { await p.evaluate((f) => window.show(f), shot(i)); return Buffer.from((await c.send('Page.captureScreenshot', { format: 'jpeg', quality: 94, optimizeForSpeed: true })).data, 'base64'); };
