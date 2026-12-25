@@ -13,7 +13,7 @@ module.exports = {
     [at('مستشفى') + .15, (q) => ({ L: lit(G, hb({ face: 'surprised' }), 'day'), cam: { x: mix(1240, 960, ez(q, .2, 1.4)), y: 600, z: 1.3 } })],
     [at('أول') - .1, (q) => ({ L: lit(G, hb({ face: 'proud' }) + glow(960, 720, 420, .35), 'day'), cam: { x: 940, y: mix(560, 700, ez(q, .2, 1.6)), z: mix(1.8, 2.4, ez(q, .2, 1.8)) } })],
     [at('صغيرة') - .05, () => ({ L: [...flat('#FFF3D6', '#F6C9A0', t), svg(put(960, 520, 4.4, wob(t, .25, 2.5), baby(t)) + put(1330, 620, 1, 0, `<path d="M40 60 L300 330" ${st(170)}/><path d="M40 60 L300 330" stroke="${C.PURPLE}" stroke-width="146" stroke-linecap="round"/><circle cx="30" cy="40" r="70" fill="#fff" ${st(12)}/><path d="M0 0 Q-60 -30 -70 -80" fill="none" ${st(74)}/><path d="M10 10 Q-60 -30 -70 -80" fill="none" stroke="#fff" stroke-width="50" stroke-linecap="round"/>`))], cam: { z: 1 }, free: 1 })],
-    [at('وأنت') - .05, () => ({ L: lit(G, hb({ face: 'sad' }) + [-1, 1].map((m) => tear(960 + m * 50, 540, 1.9, t + (m > 0 ? .5 : 0))).join(''), 'day'), cam: { x: 960, y: 500, z: 2 } })],
+    [at('وأنت') - .05, () => ({ L: lit(G, hb({ face: 'proud' }) + [-1, 1].map((m) => tear(960 + m * 50, 540, 1.9, t + (m > 0 ? .5 : 0))).join(''), 'day'), cam: { x: 960, y: 500, z: 2 } })],
     [at('غبار') - .25, () => ({ L: lit(G, hb({ face: t > at.end('غبار') ? 'lookR' : 'lookL' }) + tear(918, 530, 1.7, 0) + dust(t * 3, 20), 'day'), cam: { x: 960, y: 480, z: 2.3 } })]]); },
   43: (t, d, at) => { const G = [place('hospital')]; return shots(t, d, [
     [0, (q) => ({ L: lit(G, me(700, 1000, 1.45, { turn: .8, pose: 'hold', face: 'lookR', front: put(-10, 176, 1.1, 0, baby(t)) }) + chair(1130, 1000, 1.35), 'day'), cam: { x: mix(780, 1080, ez(q, .1, 1.3)), y: 680, z: 1.4 } })],

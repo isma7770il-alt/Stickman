@@ -22,12 +22,16 @@ add(at(10, 'أنت'), warm(3.4, (196, 247, 294)), .05)
 hearts(at(1, 'وجنبك'), at(1, 'يوقف', end=True) + .5, .45, .62); add(at(1, 'أنت'), thud(.7), .5); add(at(1, 'يوقف', end=True) + .1, thud(.6), .55)
 # A quiet bed that never stops: without it, every pause in the voice sounded as if the video had frozen.
 SAD, TENSE = set(range(54, 67)) | {43, 40, 660}, {1, 15} | set(range(67, 78)); CH = {'warm': [(131, 196, 247, 330), (110, 165, 220, 262), (87, 131, 220, 262), (98, 147, 196, 294)], 'sad': [(110, 165, 220, 262), (87, 131, 175, 220), (98, 147, 175, 233), (82, 123, 165, 196)], 'tense': [(73, 110, 147, 175), (69, 104, 139, 165)]}
+HEART = {57, 58, 63, 65, 660, 78, 79, 80, 81, 82, 83, 84, 89, 90, 94, 95, 98}
+def piano(f): t = tt(2.6); return sum(g * np.sin(2 * np.pi * f * h * t) * np.exp(-t * (1.5 + .9 * h)) for h, g in ((1, 1), (2, .35), (3, .14), (4, .05))) * np.minimum(1, t * 180) * np.minimum(1, (2.6 - t) * 4)
 bed = np.zeros(len(v) + 9 * R); t, i = 0, 0
 while t < END:
     n = next(p['n'] for p in reversed(P) if p['out'] <= t + 1); mood = 'sad' if n in SAD else 'tense' if n in TENSE else 'warm'; c = CH[mood][i % len(CH[mood])]; k = int(t * R)
     x = warm(6.2, c); bed[k:k + len(x)] += x
     if mood != 'tense':
         for j, q in enumerate((c[1], c[3], c[2], c[3])): b = bar(q * 2, 1.6); m = k + int(j * 1.1 * R); bed[m:m + len(b)] += .35 * b * np.linspace(1, 0, len(b))
+    if n in HEART:  # a slow piano line for the moments that matter
+        for j, (q, d) in enumerate(((c[3] * 2, 0), (c[2] * 2, 1.1), (c[1] * 4, 2.2), (c[3] * 2, 3.3))): b = echo(piano(q), .31, .32, 3); m = k + int(d * R); bed[m:m + len(b)] += (1.5 if j in (0, 2) else 1) * b
     t += 4.4; i += 1
 fx[:len(v)] += .13 * bed[:len(v)]; fx[:len(v)] += .018 * hum(len(v) / R + .1)[:len(v)]
 fx = fx[:len(v)]; y = under(fx, v, R, .24); k = int(.6 * R); y[-k:] *= np.linspace(1, 0, k); y *= min(1, .97 / abs(y).max())
