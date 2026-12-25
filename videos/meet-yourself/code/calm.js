@@ -8,7 +8,8 @@ const hold = (p, s = .62, r = -8) => ({ R: (x, y) => put(x - 4, y - 26, s, r, p)
 const dad = (t, z = 1.12, red) => ({ L: [svg(R(-400, -300, 2720, 1680, red ? '#3A1226' : '#F2BE88') + (red ? '' : R(-400, 700, 2720, 700, '#C96F55')) + glow(960, 420, 1000, .7, red ? 'R' : undefined) + put(960, 470, 1, wob(t, 4, .7), bigPhone(t, { mode: 'ring', thumb: 0, bars: 1 }))), ...(red ? [['mul', 'radial-gradient(circle at 1500px 900px,#FFE8E0 0,#F0A098 460px,#6A2440 1200px)', 1]] : [])], cam: { y: 470, z }, free: 1 });
 // One word of scene 4 was spoken wrong (a man became men): it is left out, "and in it is one, his back to you".
 const GAP4 = [2.3333, 2.69]; // Left out because it looked or sounded wrong: the lift that stops with a flash (12), the two standing still (11, 19), the empty wall (56), "dust" (42), the burnt rice (88).
-S(42).caps.forEach((c) => { c.text = c.text.replace(' وتقول', '').replace(/،$/, ''); }); S(4).caps.forEach((c) => { c.text = c.text.replace('رجال ', ''); });
+S(42).caps.forEach((c) => { c.text = c.text.replace(' وتقول', '').replace(/،$/, ''); }); { const c = S(98).caps, i = c.findIndex((x) => x.text.startsWith('ودق')); c[i].text = 'ودق عليه الحين!'; c[i].end = c.at(-1).end; c.splice(i + 1); }  // one sentence, said and written together
+S(4).caps.forEach((c) => { c.text = c.text.replace('رجال ', ''); });
 Object.assign(SCENES, {
   1: (t, d, at) => shots(t, d, [
     [0, () => dad(t, 1.15, 1)],
@@ -50,7 +51,7 @@ const PLAY = [all(1), all(2), [3, 0, cut3], [66, at(66, 'والاسم') - .08, S
   // Floor seven is forbidden; the wedding, his wife and his girl; my father calls again; the baby and the empty chair.
   [15, at(15, 'الدور') - .1, S(15).dur], ...[30, 31, 34, 35, 39, 40].map(all), [42, 0, 7.49], ...[43, 54].map(all),
   // His father's house; going down; he answers; dinner; Joud in his arms; no call left unanswered; and you?
-  all(55), [56, .665 + 67 / FPS, S(56).dur], ...[57, 58, 59, 60, 61, 62, 63, 64, 65].map(all), [660, 0, S(66).dur], ...[67, 68, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87].map(all), [88, 0, 1.3], [88, at(88, 'وألذ') - .09, S(88).dur], ...[89, 90, 92, 94, 95].map(all), [98, 0, S(98).dur + MORE]].map(tight).map(([n, a, b]) => [n, +a.toFixed(3), +(a + Math.round((b - a) * FPS) / FPS).toFixed(3)]);
+  all(55), [56, .665 + 67 / FPS, S(56).dur], ...[57, 58, 59, 60, 61, 62, 63, 64, 65].map(all), [660, 0, S(66).dur], ...[67, 68, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87].map(all), [88, 0, 1.3], [88, at(88, 'وألذ') - .09, S(88).dur], ...[89, 90, 92, 94, 95].map(all), [98, 0, 4.4], [98, 4.98, 6.93], [98, 7.4, S(98).dur + MORE]].map(tight).map(([n, a, b]) => [n, +a.toFixed(3), +(a + Math.round((b - a) * FPS) / FPS).toFixed(3)]);
 let q = 0; const LIST = PLAY.map(([n, a, b]) => { const o = { n, a, b, out: +q.toFixed(4), src: S(n).start + a }; q += b - a; return o; }), END = q;
 // A small sign says which year we are in, so nobody gets lost.
 const YEARS = { 30: 'بعد ٤ سنين', 31: 'بعد ٤ سنين', 42: 'بعد ٦ سنين', 43: 'بعد ٦ سنين', 56: 'بعد ٧ سنين', 57: 'بعد ٧ سنين', 58: 'بعد ٧ سنين', 59: 'بعد ٧ سنين', 85: 'الليلة نفسها', 94: 'بعد ٦ سنين', 95: 'بعد ٧ سنين' };

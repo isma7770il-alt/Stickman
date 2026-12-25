@@ -3,7 +3,13 @@ after it every piece keeps the effects of its scene, softer. Usage: python calm_
 With a list (the short), every piece keeps its effects from the start."""
 import json, os, sys, wave
 H = os.path.dirname(os.path.abspath(__file__)); exec(open(H + '/sound.py').read().split('fx = fx[:len(v)]')[0].replace('__file__', 'H + "/x"'))
-P = json.load(open(sys.argv[2] if len(sys.argv) > 2 else H + '/calm.json')); END = P[-1]['out'] + P[-1]['b'] - P[-1]['a']; old, FX = v, fx; v = np.zeros(round(END * R)); fx = np.zeros(len(v) + R * 3); f, g = int(.015 * R), int(.3 * R); SHORT = len(sys.argv) > 2; early = 0 if SHORT else next(i for i, p in enumerate(P) if p['n'] == 12)
+def clear(v):  # the last word of a line often fades away: every quiet word is lifted towards the others (at most 9 dB)
+    g = np.zeros(len(v) // 480 + 2)
+    for s in T.values():
+        for _, a, b in s['words']:
+            i, j = int((s['start'] + a) * R), int((s['start'] + b) * R); db = 20 * np.log10(np.sqrt((v[i:j] ** 2).mean()) + 1e-9); g[i // 480:j // 480 + 6] = np.clip(-22.5 - db, 0, 9)
+    g = np.convolve(g, np.hanning(9) / np.hanning(9).sum(), 'same'); y = v * 10 ** (np.interp(np.arange(len(v)), np.arange(len(g)) * 480, g) / 20); return np.where(abs(y) > .8, np.sign(y) * (.8 + .18 * np.tanh((abs(y) - .8) / .18)), y)
+P = json.load(open(sys.argv[2] if len(sys.argv) > 2 else H + '/calm.json')); END = P[-1]['out'] + P[-1]['b'] - P[-1]['a']; old, FX = clear(v), fx; v = np.zeros(round(END * R)); fx = np.zeros(len(v) + R * 3); f, g = int(.015 * R), int(.3 * R); SHORT = len(sys.argv) > 2; early = 0 if SHORT else next(i for i, p in enumerate(P) if p['n'] == 12)
 for j, p in enumerate(P):
     a, n, i = int(p['src'] * R), int((p['b'] - p['a']) * R), int(p['out'] * R); x = np.pad(old[a:a + n], (0, max(0, a + n - len(old)))); x[:f] *= np.linspace(0, 1, f); x[-f:] *= np.linspace(1, 0, f); x = x[:len(v) - i]; v[i:i + len(x)] += x
     if j >= early:  # the end of an effect rings out a little into the next piece
@@ -36,6 +42,8 @@ while t < END:
     if n in HEART:  # a slow piano line for the moments that matter
         for j, (q, d) in enumerate(((c[3] * 2, 0), (c[2] * 2, 1.1), (c[1] * 4, 2.2), (c[3] * 2, 3.3))): b = echo(piano(q), .31, .32, 3); m = k + int(d * R); bed[m:m + len(b)] += (1.5 if j in (0, 2) else 1) * b
     t += 4.4; i += 1
-fx[:len(v)] += .13 * bed[:len(v)]; fx[:len(v)] += .018 * hum(len(v) / R + .1)[:len(v)]
+for p in P:  # nothing over the words that matter most
+    if p['n'] == 98 and 4.9 < p['a'] < 7: i = int(p['out'] * R); fx[i:i + int((p['b'] - p['a']) * R)] *= .25
+fx[:len(v)] += .10 * bed[:len(v)]; fx[:len(v)] += .018 * hum(len(v) / R + .1)[:len(v)]
 fx = fx[:len(v)]; y = under(fx, v, R, .24); k = int(.6 * R); y[-k:] *= np.linspace(1, 0, k); y *= min(1, .97 / abs(y).max())
 o = wave.open(sys.argv[1], 'wb'); o.setnchannels(1); o.setsampwidth(2); o.setframerate(R); o.writeframes((y * 32767).astype(np.int16).tobytes()); print(round(len(y) / R, 2), 's')
