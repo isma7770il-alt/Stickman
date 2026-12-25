@@ -28,7 +28,7 @@ function frame(time) {
   c.z *= 1.03 + .006 * ct; c.x += wob(time, .13, 4); c.y += wob(time, .19, 3, 1);
   // Keep the camera inside the drawn place.
   const hw = W / 2 / c.z, hh = H / 2 / c.z; if (!f.free) { c.x = cl(c.x, -225 + hw, 2145 - hw); c.y = cl(c.y, -122 + hh, 1202 - hh); }
-  return { cam: `translate(${W / 2}px,${H / 2}px) rotate(${c.r}deg) scale(${c.z}) translate(${-c.x}px,${-c.y}px)`, L: f.L, ct, over: (f.over || '') + (f.nocap ? '' : caption(s, t)) };
+  return { cam: `translate(${W / 2}px,${H / 2}px) rotate(${c.r}deg) scale(${c.z}) translate(${-c.x}px,${-c.y}px)`, L: f.L, ct, c, veil: f.over || '', cap: s.caps.find((x) => t >= x.t && t < x.end)?.text || '', over: (f.over || '') + (f.nocap ? '' : caption(s, t)) };
 }
 const IMGS = Object.keys(SIZE), CSS = 'position:absolute;left:0;top:0;transform-origin:0 0;';
 async function open(b) {

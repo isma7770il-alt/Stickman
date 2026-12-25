@@ -1,8 +1,9 @@
 """Sound of the calm cut: the old recording in the order of calm.json. The first minute has a few soft effects only;
-after it every piece keeps the effects of its scene, softer. Usage: python calm_sound.py OUT.wav"""
+after it every piece keeps the effects of its scene, softer. Usage: python calm_sound.py OUT.wav [LIST.json]
+With a list (the short), every piece keeps its effects from the start."""
 import json, os, sys, wave
 H = os.path.dirname(os.path.abspath(__file__)); exec(open(H + '/sound.py').read().split('fx = fx[:len(v)]')[0].replace('__file__', 'H + "/x"'))
-P = json.load(open(H + '/calm.json')); END = P[-1]['out'] + P[-1]['b'] - P[-1]['a']; old, FX = v, fx; v = np.zeros(round(END * R)); fx = np.zeros(len(v) + R * 3); f, g = int(.015 * R), int(.3 * R); early = next(i for i, p in enumerate(P) if p['n'] == 12)
+P = json.load(open(sys.argv[2] if len(sys.argv) > 2 else H + '/calm.json')); END = P[-1]['out'] + P[-1]['b'] - P[-1]['a']; old, FX = v, fx; v = np.zeros(round(END * R)); fx = np.zeros(len(v) + R * 3); f, g = int(.015 * R), int(.3 * R); SHORT = len(sys.argv) > 2; early = 0 if SHORT else next(i for i, p in enumerate(P) if p['n'] == 12)
 for j, p in enumerate(P):
     a, n, i = int(p['src'] * R), int((p['b'] - p['a']) * R), int(p['out'] * R); x = np.pad(old[a:a + n], (0, max(0, a + n - len(old)))); x[:f] *= np.linspace(0, 1, f); x[-f:] *= np.linspace(1, 0, f); x = x[:len(v) - i]; v[i:i + len(x)] += x
     if j >= early:  # the end of an effect rings out a little into the next piece
@@ -15,11 +16,13 @@ def at(n, word=None, k=1, end=False):  # the same word, at its new place
     t = base(n, word, k, end)
     if word is None: return next(p['out'] for p in P if p['n'] == n)
     return next(p['out'] + t - p['src'] for p in P if p['n'] == n and p['src'] - .01 <= t <= p['src'] + p['b'] - p['a'] + .01)
-add(0, ring(1), .16); add(at(3), ring(1), .16); add(at(66, 'والاسم') + .1, ring(2), .10); add(at(3, 'وترجعه'), click(), .25)
-add(at(1, 'وجنبك'), warm(5.0, (98, 117, 147)), .12); add(at(4) + .1, ding(1047, 1.1), .18); add(at(4) + .4, door(1.2), .26)
-add(at(7), warm(6, (110, 131, 165)), .09); add(at(8, 'سنة', end=True) + .02, thud(.8), .3)
-add(at(10, 'أنت'), warm(3.4, (196, 247, 294)), .05)
-hearts(at(1, 'وجنبك'), at(1, 'يوقف', end=True) + .5, .45, .62); add(at(1, 'أنت'), thud(.7), .5); add(at(1, 'يوقف', end=True) + .1, thud(.6), .55)
+if not SHORT:
+    add(0, ring(1), .16); add(at(3), ring(1), .16); add(at(66, 'والاسم') + .1, ring(2), .10); add(at(3, 'وترجعه'), click(), .25)
+    add(at(1, 'وجنبك'), warm(5.0, (98, 117, 147)), .12); add(at(4) + .1, ding(1047, 1.1), .18); add(at(4) + .4, door(1.2), .26)
+    add(at(7), warm(6, (110, 131, 165)), .09); add(at(8, 'سنة', end=True) + .02, thud(.8), .3)
+    add(at(10, 'أنت'), warm(3.4, (196, 247, 294)), .05)
+    hearts(at(1, 'وجنبك'), at(1, 'يوقف', end=True) + .5, .45, .62); add(at(1, 'أنت'), thud(.7), .5); add(at(1, 'يوقف', end=True) + .1, thud(.6), .55)
+else: add(at(1, 'أنت'), thud(.7), .5)
 # A quiet bed that never stops: without it, every pause in the voice sounded as if the video had frozen.
 SAD, TENSE = set(range(54, 67)) | {43, 40, 660}, {1, 15} | set(range(67, 78)); CH = {'warm': [(131, 196, 247, 330), (110, 165, 220, 262), (87, 131, 220, 262), (98, 147, 196, 294)], 'sad': [(110, 165, 220, 262), (87, 131, 175, 220), (98, 147, 175, 233), (82, 123, 165, 196)], 'tense': [(73, 110, 147, 175), (69, 104, 139, 165)]}
 HEART = {57, 58, 63, 65, 660, 78, 79, 80, 81, 82, 83, 84, 89, 90, 94, 95, 98}
